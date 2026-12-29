@@ -1,0 +1,11 @@
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["https://cloud-vault-file-storage.vercel.app"],
+      "AllowedMethods": ["PUT", "GET", "HEAD"],
+      "AllowedHeaders": ["Content-Type", "Range"],
+      "ExposeHeaders": ["ETag", "Content-Length", "Content-Disposition", "Content-Range"],
+      "MaxAgeSeconds": 600
+    }
+  ]
+}

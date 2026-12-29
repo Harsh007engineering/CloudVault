@@ -1,12 +1,12 @@
 import { useAuth } from '../../context/AuthContext';
 import { useState } from 'react';
-import { formatBytes, formatDate, getFileTypeMeta } from '../../utils/formatters';
+import { storageLabel, formatBytes, formatDate, getFileTypeMeta } from '../../utils/formatters';
 import XPTitleBar from './XPTitleBar';
 import { XPDocumentIcon, XPPdfIcon, XPImageIcon, XPCodeIcon, XPArchiveIcon } from './XPIcons';
 
 export default function XPFilePropertiesModal({ file, isOpen = false, onClose }) {
   const { user } = useAuth();
-  const provider = user.storageProvider === 'r2' ? 'Cloudflare R2' : 'Local development storage';
+  const provider = storageLabel(user?.storageProvider);
   const [activeTab, setActiveTab] = useState('general');
 
   if (!isOpen || !file) return null;

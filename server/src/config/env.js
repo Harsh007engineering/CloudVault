@@ -27,6 +27,8 @@ function limit(key, fallback) {
   if (!Number.isSafeInteger(value) || value <= 0) throw Error('Invalid ' + key);
   return value;
 }
+const storageProvider = e.STORAGE_PROVIDER || 'local';
+const endpoint = require('./storageEndpoint')(e);
 const siteKey = e.VITE_TURNSTILE_SITE_KEY;
 if (!!siteKey !== !!e.TURNSTILE_SECRET_KEY) throw Error('Configure both Turnstile keys or neither');
 module.exports = {
@@ -39,14 +41,22 @@ module.exports = {
   sessionMaxAge: limit('SESSION_MAX_AGE', 1800000),
   defaultStorageLimit: limit('DEFAULT_STORAGE_LIMIT', 524288000),
   maxFileSize: limit('MAX_FILE_SIZE', 26214400),
-  storageProvider: e.STORAGE_PROVIDER || 'local',
+  storageProvider,
   localStoragePath: path.resolve(e.LOCAL_STORAGE_PATH || path.join(__dirname, '../../../uploads')),
-  r2: {
-    endpoint: e.R2_ENDPOINT,
-    bucket: e.R2_BUCKET,
-    region: e.R2_REGION || 'auto',
-    accessKeyId: e.R2_ACCESS_KEY_ID,
-    secretAccessKey: e.R2_SECRET_ACCESS_KEY,
-  },
+  cloud:
+    storageProvider === 'b2'
+      ? {
+          ...endpoint,
+          bucket: e.B2_BUCKET,
+          accessKeyId: e.B2_KEY_ID,
+          secretAccessKey: e.B2_APPLICATION_KEY,
+        }
+      : {
+          ...endpoint,
+          bucket: e.R2_BUCKET,
+          region: e.R2_REGION || 'auto',
+          accessKeyId: e.R2_ACCESS_KEY_ID,
+          secretAccessKey: e.R2_SECRET_ACCESS_KEY,
+        },
   turnstile: e.TURNSTILE_SECRET_KEY,
 };

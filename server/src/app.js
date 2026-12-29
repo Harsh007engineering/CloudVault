@@ -3,7 +3,7 @@ const config = require('./config/env');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const app = express();
 if (config.isProduction) app.set('trust proxy', 1);
-const sources = ["'self'", ...(config.storageProvider === 'r2' ? [config.r2.endpoint] : [])];
+const sources = ["'self'", ...(config.cloud.endpoint ? [config.cloud.endpoint] : [])];
 const challenge = config.turnstile ? ['https://challenges.cloudflare.com'] : [];
 app.use(
   require('helmet')({

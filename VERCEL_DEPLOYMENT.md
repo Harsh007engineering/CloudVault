@@ -15,6 +15,7 @@ gh auth login --web
 npx vercel login
 npx vercel whoami
 npx vercel link
+# Only for the Cloudflare R2 option
 npx wrangler login
 npx wrangler whoami
 npx wrangler r2 bucket list
@@ -32,9 +33,22 @@ The local setup helper uses `crypto.randomBytes(48).toString('hex')` for each mi
 4. For an existing deployment, back up metadata and objects. Review accounts with `role: "admin"`. The old signup logic granted this role to the first account and to the username `admin`. Confirm each administrator independently. Promote a verified account by its specific `_id` in Atlas Data Explorer by setting `role` to `admin` and incrementing `sessionVersion`. Never grant roles based on a public signup name.
 5. Previous session documents used a different serialization format. Plan a signed-out migration window. Ensure users have recovery codes. If former files are on local disk, copy them to the private bucket at their recorded keys and verify sizes before switching providers. Missing ephemeral files cannot be recovered from metadata. Run the admin storage check before accepting uploads.
 
-## 3. Configure a dedicated private R2 bucket
+## 3. Choose one private storage provider
 
-Use [Cloudflare R2](https://dash.cloudflare.com/) → **Object Storage → R2**. Cloudflare requires an [active R2 subscription](https://developers.cloudflare.com/r2/get-started/). Checkout can require a payment method even with free monthly allowances. If billing is not approved, leave R2 inactive and continue locally. Keep public development URLs and public custom bucket domains disabled. Skip creation for an existing dedicated bucket. Do not overwrite existing rules without comparing and merging them first.
+Use a separate database and bucket for each environment. Object keys in MongoDB refer to a single provider. Before switching a populated database, freeze writes, drain pending transfers and cleanup, back up the source, migrate every referenced key including trashed files, verify the copies and test on a separate deployment. Never point an existing database at a blank bucket. Keep the old bucket until verification and explicit approval for removal. The server never falls back to disk or the other provider.
+
+### Option A. Backblaze B2 without a payment card
+
+1. Use [Backblaze B2 signup](https://www.backblaze.com/sign-up/s3) or sign in to an existing B2 account. Complete account verification directly with Backblaze. Skip any paid plan, payment details and optional upgrades. Review [usage limits and alerts](https://www.backblaze.com/docs/cloud-storage-data-caps-and-alerts) in the account. The [free allowance](https://www.backblaze.com/cloud-storage/pricing) is shared across the account. A per-student limit does not reserve capacity with Backblaze. Leave headroom for in-flight uploads, versions and Trash.
+2. Under **B2 Cloud Storage → Buckets** create a dedicated **Private** bucket. Use a unique lowercase name such as `cloudvault-files-<random-suffix>`. Enable Backblaze-managed encryption (SSE-B2) and leave Object Lock off so permanent deletion works. Record the S3 endpoint with HTTPS, for example `https://s3.us-west-004.backblazeb2.com`. The app derives the signing region from this origin.
+3. Under **CORS Rules**, choose the S3 API and exactly one origin, `https://cloud-vault-file-storage.vercel.app`. For a tighter custom S3 policy use [infra/b2-cors.json](infra/b2-cors.json) with an authorized bucket administrator. Inspect existing [CORS rules](https://www.backblaze.com/docs/cloud-storage-cross-origin-resource-sharing-rules) first. Use a separate development bucket for `http://localhost:5173`. Keep the production bucket private. CORS does not grant access to files.
+4. For a new dedicated bucket, set lifecycle rules to keep only the latest version and cancel unfinished large uploads after one day where available. Never expire current files under `users/`. This client uses single PUTs. The maintenance job separately sweeps abandoned uploads. The B2 adapter lists [file versions](https://www.backblaze.com/docs/cloud-storage-s3-compatible-api-bucket-versions) and [deletes specific version IDs](https://www.backblaze.com/apidocs/s3-delete-object), including hide markers, before a permanent deletion releases quota.
+5. Under **Application Keys → Add a New Application Key**, choose the one bucket and **Read and Write**. Use a dedicated [standard key](https://www.backblaze.com/docs/cloud-storage-application-keys) with file listing, read, write and delete access. Do not use the master key. Keep access to other buckets disabled. Copy the key ID and application key only into encrypted Vercel secrets or the ignored local environment file. Keep credentials out of source, logs, screenshots and chat.
+6. Use the common settings and **B2 only** commands in step 4. Skip the R2 subscription and Wrangler commands. Browser downloads apply the original filename after fetching the short-lived signed URL. B2's [documented GET overrides](https://www.backblaze.com/apidocs/s3-get-object) include content type and cache control. Allow one file's worth of browser memory per individual download.
+
+### Option B. Cloudflare R2
+
+Use [Cloudflare R2](https://dash.cloudflare.com/) → **Object Storage → R2**. Cloudflare requires an [active R2 subscription](https://developers.cloudflare.com/r2/get-started/). Checkout can require a payment method even with free monthly allowances. If billing is not approved, leave R2 inactive and use option A or local development. Keep public development URLs and public custom bucket domains disabled. Skip creation for an existing dedicated bucket. Do not overwrite existing rules without comparing and merging them first.
 
 ```powershell
 npx wrangler r2 bucket create cloudvault-files
@@ -75,10 +89,18 @@ npx vercel env ls production
 npx vercel env add MONGODB_URI --environment production --sensitive
 npx vercel env add SESSION_SECRET --environment production --sensitive
 npx vercel env add CRON_SECRET --environment production --sensitive
-npx vercel env add R2_ACCESS_KEY_ID --environment production --sensitive
-npx vercel env add R2_SECRET_ACCESS_KEY --environment production --sensitive
 npx vercel env add CLIENT_URL --environment production --no-sensitive
 npx vercel env add STORAGE_PROVIDER --environment production --no-sensitive
+
+# B2 only
+npx vercel env add B2_KEY_ID --environment production --sensitive
+npx vercel env add B2_APPLICATION_KEY --environment production --sensitive
+npx vercel env add B2_ENDPOINT --environment production --no-sensitive
+npx vercel env add B2_BUCKET --environment production --no-sensitive
+
+# R2 only
+npx vercel env add R2_ACCESS_KEY_ID --environment production --sensitive
+npx vercel env add R2_SECRET_ACCESS_KEY --environment production --sensitive
 npx vercel env add R2_ENDPOINT --environment production --no-sensitive
 npx vercel env add R2_BUCKET --environment production --no-sensitive
 npx vercel env add R2_REGION --environment production --no-sensitive
@@ -87,7 +109,9 @@ npx vercel env add R2_REGION --environment production --no-sensitive
 | Name | Value |
 | --- | --- |
 | `CLIENT_URL` | Verified HTTPS app origin. Additional trusted origins must be listed individually, comma-separated. Prefer separate preview and production databases and buckets. |
-| `STORAGE_PROVIDER` | `r2` |
+| `STORAGE_PROVIDER` | `b2` or `r2`, selected explicitly for the build and runtime |
+| `B2_ENDPOINT`, `B2_BUCKET` | Regional S3 HTTPS origin without a trailing slash, private bucket name |
+| `B2_KEY_ID`, `B2_APPLICATION_KEY` | The dedicated B2 key ID and application key from option A |
 | `R2_ENDPOINT` | `https://<32-hex-account-id>.r2.cloudflarestorage.com`, without bucket or trailing slash |
 | `R2_BUCKET`, `R2_REGION` | `cloudvault-files`, `auto` |
 | `MONGODB_URI`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Atlas URI and scoped S3 credentials from steps 2 and 3 |
@@ -98,7 +122,7 @@ npx vercel env add R2_REGION --environment production --no-sensitive
 | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional matched pair. Only the site key is public. |
 | `NODE_ENV`, `VERCEL` | Platform-provided production flags. For self-hosting use `NODE_ENV=production`. `PORT` defaults to 5000. `LOCAL_STORAGE_PATH` is development-only. |
 
-The Vite build reads the R2 origin for the HTML Content Security Policy. The endpoint is public. Never prefix storage credentials or any secret with `VITE_`. Rebuild after changing the endpoint or site key. A production deployment must be served over HTTPS. Do not trust arbitrary `*.vercel.app` previews.
+The Vite build reads only the selected provider's storage origin for the HTML Content Security Policy. The endpoint is public. Never prefix storage credentials or any secret with `VITE_`. Rebuild after changing the endpoint or site key. A production deployment must be served over HTTPS. Do not trust arbitrary `*.vercel.app` previews.
 
 **Optional Turnstile.** In Cloudflare Turnstile create a Managed widget restricted to the actual app hostnames. Add the public site key and encrypted secret together, then redeploy. With local Vite use the same pair in `server/.env`. The app challenges signup, login and each recovery request and validates tokens through [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) against the configured hostname. Test all flows before requiring it for students.
 
@@ -124,20 +148,22 @@ git push -u origin refactor/cloudvault-production
 
 Check the outgoing commits before the push. Merge through review and the Git integration, or deploy the verified local branch explicitly with `npx vercel --prod`. Do not use both deployment paths for the same release. Production secrets must never be shared with untrusted previews. The checked-in GitHub workflow runs on push and pull request.
 
-For the live check, configure the ignored `server/.env` with the verified production origin as `CLIENT_URL`, the same dedicated R2 endpoint, bucket and credentials, `STORAGE_PROVIDER=r2`, and the authorized MongoDB URI. Keep the local HTTP origin out of production's API allowlist. The runner writes and removes its own temporary account and object. It does not change existing accounts or keys.
+For the live check, configure the ignored `server/.env` with the verified production origin as `CLIENT_URL`, the selected storage provider, its dedicated endpoint, bucket and credentials, and an authorized replica set URI. A separate local replica set is sufficient for the temporary smoke-test owner. The deployed MongoDB is checked independently through readiness. Keep the local HTTP origin out of production's API allowlist. The runner writes and removes its own temporary account and object. It does not change existing accounts or keys.
 
 ```powershell
 $origin = 'https://cloud-vault-file-storage.vercel.app'
 Invoke-RestMethod "$origin/api/health"
-npm run smoke:r2 -- $origin
+# Run only the command matching the selected provider
+npm run smoke:b2 -- $origin
+# npm run smoke:r2 -- $origin
 ```
 
-Expect HTTP 200, `data.database=connected`, `data.storageProvider=r2` and `data.storageReady=true`. The smoke test exercises CORS preflight, a signed 5 MiB PUT, HEAD, signature sniffing, conditional copy, a signed GET, sample preview, removal and quota accounting. It checks the deployed health endpoint separately. Finally, in a real browser, register a test student, save the five codes privately, upload a 5–25 MiB PDF, preview, download, permanently delete, confirm the quota, and sign out. Test a reused recovery code and a revoked link. Never record credentials or signed URLs in screenshots.
+Expect HTTP 200, `data.database=connected`, `data.storageProvider` matching `b2` or `r2` and `data.storageReady=true`. The smoke test exercises CORS preflight, a signed 5 MiB PUT, HEAD, signature sniffing, verified copy, a signed GET, sample preview, removal and quota accounting. It checks the deployed health endpoint separately. Finally, in a real browser, register a test student, save the five codes privately, upload a 5–25 MiB PDF, preview, download, permanently delete, confirm the quota, and sign out. Test a reused recovery code and a revoked link. Never record credentials or signed URLs in screenshots.
 
 ### Operations
 
 - `GET /api/maintenance` accepts only a matching Bearer `CRON_SECRET`. [Vercel Cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs) invokes it daily at 03:18 UTC. Check cron logs for 401 or 5xx. On self-hosting configure an equivalent scheduler.
 - Each pass retries stale delete locks, releases expired reservations, processes queued object cleanup and purges eligible trash in bounded batches. Restore closes after 30 days. Physical deletion can lag until the next successful run. Repeat maintenance for a backlog and tune frequency only within approved plan limits.
-- The administrator storage check compares file and reservation totals and scans dedicated R2 keys older than one day. Review results before reconciliation. Repair queues orphan deletion and adjusts usage. Recovery and administrative request events retain identifiers and action names for 90 days. Large scans and account erasure may require retries within function time limits.
+- The administrator storage check compares file and reservation totals and scans dedicated bucket keys older than one day. Review results before reconciliation. Repair queues orphan deletion and adjusts usage. Recovery and administrative request events retain identifiers and action names for 90 days. Large scans and account erasure may require retries within function time limits.
 - Share links are read-only. Revocation stops new requests. Issued object URLs expire in 60 seconds and cannot retract saved copies. Counts measure authorized view and download requests.
 - If probes fail, check Atlas network access and replica-set support, account endpoint, bucket scope, build-time CSP and CORS. Do not fall back to local production disk. Keep the last reviewed deployment and a backup available for rollback.

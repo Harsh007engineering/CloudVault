@@ -5,6 +5,7 @@ const File = require('../models/File');
 const Upload = require('../models/Upload');
 const storage = require('./storage/storageService');
 const transaction = require('./transactions');
+const { storageProvider } = require('../config/env');
 const { problem } = require('../middleware/errorHandler');
 const { name, id } = require('../utils/validation');
 const { validate, validBytes } = require('../utils/fileValidator');
@@ -109,7 +110,12 @@ async function complete(userId, uploadId) {
       throw problem(422, 'Object metadata or content does not match the file.');
     await storage.promote(storageKey, finalKey, ETag, mimeType);
     const copy = await storage.head(finalKey, mimeType);
-    if (copy.ContentLength !== size || copy.ContentType !== mimeType || (ETag && copy.ETag !== ETag))
+    if (
+      copy.ContentLength !== size ||
+      copy.ContentType !== mimeType ||
+      (ETag && copy.ETag !== ETag) ||
+      (storageProvider === 'b2' && !validBytes(originalName, await storage.sample(finalKey, copy.ETag)))
+    )
       throw problem(422, 'Object changed during verification.');
     const result = await transaction(async () => {
       if (!(await Upload.findOneAndDelete({ _id: row._id, state: 'verifying' })))

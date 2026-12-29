@@ -366,6 +366,16 @@ test('production rejects weak secrets, local disk, incomplete R2 and untrusted e
   for (const [override, reason] of [
     [{ SESSION_SECRET: 'short' }, 'SESSION_SECRET'],
     [{ VERCEL: '1', NODE_ENV: 'development', STORAGE_PROVIDER: 'local' }, 'STORAGE_PROVIDER'],
+    [
+      {
+        STORAGE_PROVIDER: 'b2',
+        B2_ENDPOINT: 'https://s3.us-west-004.backblazeb2.com',
+        B2_BUCKET: 'test-bucket',
+        B2_APPLICATION_KEY: '',
+      },
+      'Invalid B2 configuration',
+    ],
+    [{ STORAGE_PROVIDER: 'b2', B2_ENDPOINT: 'https://untrusted.invalid' }, 'Invalid B2 configuration'],
     [{ R2_SECRET_ACCESS_KEY: '' }, 'Invalid R2 configuration'],
     [{ R2_ENDPOINT: 'https://untrusted.invalid' }, 'Invalid R2 configuration'],
   ]) {

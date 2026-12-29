@@ -15,6 +15,8 @@ services:
     build:
       context: .
       args:
+        STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+        B2_ENDPOINT: ${B2_ENDPOINT:-}
         R2_ENDPOINT: ${R2_ENDPOINT:-}
         VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
     env_file: server/.env

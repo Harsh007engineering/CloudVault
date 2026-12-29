@@ -5,6 +5,9 @@ COPY client/package.json client/
 COPY server/package.json server/
 RUN npm ci
 COPY client client
+COPY server/src/config/storageEndpoint.js server/src/config/storageEndpoint.js
+ARG STORAGE_PROVIDER
+ARG B2_ENDPOINT
 ARG R2_ENDPOINT
 ARG VITE_TURNSTILE_SITE_KEY
 RUN npm run build

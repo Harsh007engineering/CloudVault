@@ -9,7 +9,7 @@ import AmbientBackground from '../components/common/AmbientBackground';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/useTheme';
-import { formatBytes, formatDate } from '../utils/formatters';
+import { storageLabel, formatBytes, formatDate } from '../utils/formatters';
 import XPTitleBar from '../components/xp/XPTitleBar';
 import { XPComputerIcon, XPHardDriveIcon } from '../components/xp/XPIcons';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -380,8 +380,7 @@ export default function SettingsPage() {
                   <div>
                     <div className="font-bold text-sm text-blue-950">Local Cloud Drive (C:)</div>
                     <div className="text-[10px] text-slate-600">
-                      Type:{' '}
-                      {user?.storageProvider === 'r2' ? 'Cloudflare R2' : 'Local development storage'}
+                      Type: {storageLabel(user?.storageProvider)}
                     </div>
                     <div className="text-[10px] text-slate-600">
                       File System: CloudVault Object Store

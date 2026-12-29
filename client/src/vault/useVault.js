@@ -126,8 +126,14 @@ export function useVault() {
   function drag(e, kind, id) {
     e.dataTransfer.setData('application/cloudvault', kind + ':' + id);
   }
-  const download = (f) => {
-    window.location.assign(getFileDownloadUrl(f._id));
+  const download = async (f) => {
+    const url = getFileDownloadUrl(f._id);
+    if (user.storageProvider !== 'b2') return window.location.assign(url);
+    try {
+      await (await import('../services/archive')).saveDownload(url, f.originalName, f.size);
+    } catch {
+      toast.error('Download failed. Please retry.');
+    }
   };
   const zip = () =>
     picked.length &&

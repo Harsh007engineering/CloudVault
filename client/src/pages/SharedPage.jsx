@@ -20,7 +20,9 @@ export default function SharedPage() {
       else {
         const blob = await api.post('/shares/open', body, { responseType: 'blob' });
         if (blob.type.startsWith('application/json'))
-          location.assign(JSON.parse(await blob.text()).data.url);
+          await (
+            await import('../services/archive')
+          ).saveDownload(JSON.parse(await blob.text()).data.url, file.name, file.size);
         else (await import('../services/archive')).save(blob, file.name);
       }
     } catch {

@@ -1,17 +1,18 @@
 import { defineConfig, loadEnv } from 'vite';
 import { createHash } from 'node:crypto';
+import storageEndpoint from '../server/src/config/storageEndpoint.js';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 const server = fileURLToPath(new URL('../server', import.meta.url));
 // Vercel serves index.html without Express. Apply the same source restrictions to the SPA.
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, server, ['R2_ENDPOINT', 'VITE_TURNSTILE_SITE_KEY']);
-  const endpoint = env.R2_ENDPOINT || '';
-  if (
-    endpoint &&
-    !/^https:\/\/[a-f\d]{32}(?:\.(?:eu|fedramp))?\.r2\.cloudflarestorage\.com$/i.test(endpoint)
-  )
-    throw Error('Invalid R2_ENDPOINT');
+  const env = loadEnv(mode, server, [
+    'STORAGE_PROVIDER',
+    'R2_ENDPOINT',
+    'B2_ENDPOINT',
+    'VITE_TURNSTILE_SITE_KEY',
+  ]);
+  const { endpoint } = storageEndpoint(env);
   const siteKey =
     env.VITE_TURNSTILE_SITE_KEY || loadEnv(mode, process.cwd()).VITE_TURNSTILE_SITE_KEY || '';
   const challenge = siteKey ? 'https://challenges.cloudflare.com' : '';

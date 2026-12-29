@@ -8,6 +8,13 @@ import {
   File as FileGeneric,
 } from 'lucide-react';
 
+export function storageLabel(provider) {
+  return (
+    { r2: 'Cloudflare R2', b2: 'Backblaze B2', local: 'Local development storage' }[provider] ||
+    'Storage unavailable'
+  );
+}
+
 /**
  * Formats bytes into human-readable size string (B, KiB, MiB, GiB)
  */

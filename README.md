@@ -19,7 +19,7 @@ Without Docker, run `npm run db:local` instead of the Compose command in a secon
 
 Open [localhost:5173](http://localhost:5173). The dev proxy connects to 127.0.0.1:5000. The setup script creates or fills missing session and cron secrets in `server/.env`. See [server/.env.example](server/.env.example) for overrides. Avoid shared or synced folders when handling secrets. Development uploads use the ignored `uploads/` directory unless R2 is configured.
 
-Production requires a private R2 bucket, MongoDB and explicit environment settings. [Follow the deployment checklist](VERCEL_DEPLOYMENT.md) before enabling production traffic. No account becomes an administrator through public signup.
+Production requires a private Backblaze B2 or Cloudflare R2 bucket, MongoDB and explicit environment settings. Select one provider per database and migrate objects before switching. [Follow the deployment checklist](VERCEL_DEPLOYMENT.md) before enabling production traffic. No account becomes an administrator through public signup.
 
 ## Where things live
 
@@ -51,4 +51,4 @@ npm audit
 npm run test:browser
 ```
 
-`npm run format` applies Prettier. Tests download a temporary MongoDB binary on first use. Server integration tests use a real replica set and substitute the AWS client's network responses. Browser tests use compiled assets, an isolated local storage directory and MongoDB, and Chrome on Windows or Playwright Chromium elsewhere. Install the latter with `npx playwright install --with-deps chromium`. No cloud credentials are needed. See the deployment checklist for the separate live test.
+`npm run format` applies Prettier. Tests download a temporary MongoDB binary on first use. Server integration tests use a real replica set and substitute the AWS client's network responses. Browser tests use compiled assets, an isolated local storage directory and MongoDB, and Chrome on Windows or Playwright Chromium elsewhere. Install the latter with `npx playwright install --with-deps chromium`. No cloud credentials are needed. See the deployment checklist for the separate live tests with `npm run smoke:b2` and `npm run smoke:r2`.

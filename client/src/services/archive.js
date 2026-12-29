@@ -7,6 +7,19 @@ export function save(blob, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
+// Direct cross-origin requests use no CloudVault cookie. B2 has no documented
+// response-content-disposition override, so apply the original name locally.
+export async function saveDownload(url, name, size) {
+  const res = await fetch(url, {
+    cache: 'no-store',
+    credentials: 'same-origin',
+    referrerPolicy: 'no-referrer',
+  });
+  if (!res.ok) throw Error('Download failed. Please retry.');
+  const blob = await res.blob();
+  if (blob.size !== size) throw Error('Incomplete download. Please retry.');
+  save(blob.slice(0, blob.size, 'application/octet-stream'), name);
+}
 export async function archive(files, manifest) {
   const parts = [];
   const zip = new Zip((error, data) => {

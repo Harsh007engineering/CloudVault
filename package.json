@@ -15,7 +15,8 @@
     "test": "npm test -w server",
     "format": "prettier --write client/src server/src server/test server/scripts api scripts e2e",
     "test:browser": "node e2e/browser.cjs",
-    "smoke:r2": "node server/scripts/smoke.js",
+    "smoke:r2": "node server/scripts/smoke.js r2",
+    "smoke:b2": "node server/scripts/smoke.js b2",
     "setup:env": "node scripts/prepare-env.cjs",
     "format:check": "prettier --check client/src server/src server/test server/scripts api scripts e2e",
     "db:local": "node scripts/local-db.cjs"
