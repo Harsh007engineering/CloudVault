@@ -125,7 +125,7 @@ export default function SignupPage() {
                 <div className="border-b border-slate-300 pb-2">
                   <div className="font-bold text-sm text-blue-950">Student Account Credentials</div>
                   <div className="text-[10px] text-slate-600">
-                    No email address or phone number is required. Your privacy is guaranteed.
+                    Choose a username and password. No email address or phone number is required.
                   </div>
                 </div>
 
@@ -198,12 +198,12 @@ export default function SignupPage() {
             </div>
 
             {/* XP Wizard Button Row */}
-            <div className="flex items-center justify-between p-3 bg-[#ece9d8] border-t border-slate-300">
+            <div className="flex flex-col gap-2 p-3 bg-[#ece9d8] border-t border-slate-300 sm:flex-row sm:items-center sm:justify-between">
               <Link to="/login" className="text-blue-800 hover:underline text-[11px]">
                 Already have an account? Log on
               </Link>
 
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">
                 <button type="button" onClick={() => navigate('/login')} className="xp-btn min-w-[75px]">
                   &lt; Back
                 </button>
@@ -212,7 +212,7 @@ export default function SignupPage() {
                   disabled={submitting}
                   className="xp-btn xp-btn-primary min-w-[85px]"
                 >
-                  {submitting ? 'Creating...' : 'Next &gt;'}
+                  {submitting ? 'Creating...' : 'Next >'}
                 </button>
                 <button type="button" onClick={() => navigate('/')} className="xp-btn min-w-[75px]">
                   Cancel
