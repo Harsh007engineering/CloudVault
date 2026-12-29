@@ -41,10 +41,19 @@ Use a separate database and bucket for each environment. Object keys in MongoDB 
 
 1. Use [Backblaze B2 signup](https://www.backblaze.com/sign-up/s3) or sign in to an existing B2 account. Complete account verification directly with Backblaze. Skip any paid plan, payment details and optional upgrades. Review [usage limits and alerts](https://www.backblaze.com/docs/cloud-storage-data-caps-and-alerts) in the account. The [free allowance](https://www.backblaze.com/cloud-storage/pricing) is shared across the account. A per-student limit does not reserve capacity with Backblaze. Leave headroom for in-flight uploads, versions and Trash.
 2. Under **B2 Cloud Storage → Buckets** create a dedicated **Private** bucket. Use a unique lowercase name such as `cloudvault-files-<random-suffix>`. Enable Backblaze-managed encryption (SSE-B2) and leave Object Lock off so permanent deletion works. Record the S3 endpoint with HTTPS, for example `https://s3.us-west-004.backblazeb2.com`. The app derives the signing region from this origin.
-3. Under **CORS Rules**, choose the S3 API and exactly one origin, `https://cloud-vault-file-storage.vercel.app`. For a tighter custom S3 policy use [infra/b2-cors.json](infra/b2-cors.json) with an authorized bucket administrator. Inspect existing [CORS rules](https://www.backblaze.com/docs/cloud-storage-cross-origin-resource-sharing-rules) first. Use a separate development bucket for `http://localhost:5173`. Keep the production bucket private. CORS does not grant access to files.
+3. Set a **custom S3 CORS policy**. The dashboard's single-origin preset allowed GET and HEAD but denied the PUT preflight in this deployment. Use [infra/b2-cors.json](infra/b2-cors.json) to allow PUT, GET and HEAD from exactly `https://cloud-vault-file-storage.vercel.app`. Inspect existing [CORS rules](https://www.backblaze.com/docs/cloud-storage-cross-origin-resource-sharing-rules) before applying the policy in step 6. Keep other required rules if the bucket already exists. Use a separate development bucket for `http://localhost:5173`. Keep the production bucket private.
 4. For a new dedicated bucket, set lifecycle rules to keep only the latest version and cancel unfinished large uploads after one day where available. Never expire current files under `users/`. This client uses single PUTs. The maintenance job separately sweeps abandoned uploads. The B2 adapter lists [file versions](https://www.backblaze.com/docs/cloud-storage-s3-compatible-api-bucket-versions) and [deletes specific version IDs](https://www.backblaze.com/apidocs/s3-delete-object), including hide markers, before a permanent deletion releases quota.
-5. Under **Application Keys → Add a New Application Key**, choose the one bucket and **Read and Write**. Use a dedicated [standard key](https://www.backblaze.com/docs/cloud-storage-application-keys) with file listing, read, write and delete access. Do not use the master key. Keep access to other buckets disabled. Copy the key ID and application key only into encrypted Vercel secrets or the ignored local environment file. Keep credentials out of source, logs, screenshots and chat.
-6. Use the common settings and **B2 only** commands in step 4. Skip the R2 subscription and Wrangler commands. Browser downloads apply the original filename after fetching the short-lived signed URL. B2's [documented GET overrides](https://www.backblaze.com/apidocs/s3-get-object) include content type and cache control. Allow one file's worth of browser memory per individual download.
+5. Under **Application Keys → Add a New Application Key**, choose the one bucket, **Read and Write**, file name prefix `users/` and disable account-wide bucket listing. Use a dedicated [standard key](https://www.backblaze.com/docs/cloud-storage-application-keys) with file listing, read, write and delete access. Do not use the master key. Keep access to other buckets disabled. Copy the key ID and application key only into encrypted Vercel secrets or the ignored local environment file. Keep credentials out of source, logs, screenshots and chat.
+6. For a **new dedicated bucket**, configure the B2 settings from step 4 in a private ignored environment file. The following PowerShell commands use the installed AWS SDK. Set `$vaultEnv` to the file location. Inspect the current policy first. Apply the update only after checking that it replaces no needed rules. The scoped key issued by the dashboard here had the bucket-specific `writeBuckets` permission required for this operation. If your runtime key lacks this permission, use an authorized bucket administrator for this step. Do not grant broader access to the application.
+
+```powershell
+$vaultEnv = "$HOME\.cloudvault-dev\b2\.env"
+node --env-file="$vaultEnv" -e "const s=require('./server/src/services/storage/storageService'); if(process.env.STORAGE_PROVIDER!=='b2')throw Error('Set B2 first'); s.send(require('@aws-sdk/client-s3').GetBucketCorsCommand).then(r=>console.log(r.CORSRules)).catch(e=>console.error(e.name))"
+# Only after reviewing the previous command and infra/b2-cors.json
+node --env-file="$vaultEnv" -e "const s=require('./server/src/services/storage/storageService'); if(process.env.STORAGE_PROVIDER!=='b2')throw Error('Set B2 first'); s.send(require('@aws-sdk/client-s3').PutBucketCorsCommand,undefined,{CORSConfiguration:require('./infra/b2-cors.json')}).then(()=>console.log('CORS saved')).catch(e=>console.error(e.name))"
+```
+
+7. Use the common settings and **B2 only** commands in step 4. Skip the R2 subscription and Wrangler commands. Browser downloads apply the original filename after fetching the short-lived signed URL. B2's [documented GET overrides](https://www.backblaze.com/apidocs/s3-get-object) include content type and cache control. Allow one file's worth of browser memory per individual download.
 
 ### Option B. Cloudflare R2
 
@@ -155,6 +164,8 @@ $origin = 'https://cloud-vault-file-storage.vercel.app'
 Invoke-RestMethod "$origin/api/health"
 # Run only the command matching the selected provider
 npm run smoke:b2 -- $origin
+# If B2 settings are in a separate private file, use this instead
+# node --env-file="$vaultEnv" server/scripts/smoke.js b2 $origin
 # npm run smoke:r2 -- $origin
 ```
 
