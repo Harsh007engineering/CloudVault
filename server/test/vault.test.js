@@ -99,6 +99,19 @@ test('health includes Mongo and R2, no-store on API', async () => {
   assert.equal(res.body.data.storageReady, true);
   assert.match(res.headers['cache-control'], /no-store/);
 });
+test('Vercel clean URL rewrites target the API function and SPA without extensions', async () => {
+  const { cleanUrls, rewrites } = require('../../vercel.json');
+  assert.equal(cleanUrls, true);
+  const destination = (url) =>
+    rewrites.find(({ source }) => new RegExp('^' + source + '$').test(url))?.destination;
+  for (const path of ['/api/health', '/api/auth/me', '/api/maintenance', '/api/files/uploads'])
+    assert.equal(destination(path), '/api');
+  for (const path of ['/login', '/dashboard', '/shared']) assert.equal(destination(path), '/');
+  const entry = require('../../api/index');
+  await request(entry).get('/api/health').expect('Content-Type', /json/).expect(200);
+  await request(entry).get('/api/auth/me').expect('Content-Type', /json/).expect(401);
+  await request(entry).get('/api/maintenance').expect(401);
+});
 test('first signup and reserved name grant no privileges, five hashed codes', async () => {
   assert.equal(codes.length, 5);
   assert.ok((await User.findById(userId)).recoveryCodes.every((c) => !codes.includes(c.codeHash)));

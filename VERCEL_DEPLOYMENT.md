@@ -1,6 +1,8 @@
 # CloudVault deployment checklist
 
-Run commands from the repository root using PowerShell and Node 24. Treat the GitHub homepage `https://cloud-vault-file-storage.vercel.app` as a candidate until the project owner verifies it. Its health URL returned 404 during local preparation. Replace that origin everywhere below if the assigned domain differs.
+Run commands from the repository root using PowerShell and Node 24. The existing Vercel project `cloud-vault` deploys `main` from `Harsh007engineering/CloudVault` at `https://cloud-vault-file-storage.vercel.app`. Vercel shows Vite, Node 24, the repository root and `client/dist`. Recheck these settings if the project moves. Update both the API allowlist and the bucket CORS policy if the domain changes.
+
+**Before pushing or deploying**, review the scope of existing environment variables. A branch push may trigger a Preview build. Give previews their own database, session secret and private bucket or disable preview deployments until they can be isolated. Never expose production data to a preview build. Do not print or download production secrets to compare them. Check the new deployment's health before sending users to it. The previous build served the homepage but returned 404 for `/api/health`.
 
 ## 1. Authenticate and inspect before creating resources
 
@@ -32,7 +34,7 @@ The local setup helper uses `crypto.randomBytes(48).toString('hex')` for each mi
 
 ## 3. Configure a dedicated private R2 bucket
 
-Use [Cloudflare R2](https://dash.cloudflare.com/) → **Object Storage → R2**. Keep public development URLs and public custom bucket domains disabled. Skip creation for an existing dedicated bucket. Do not overwrite existing rules without comparing and merging them first.
+Use [Cloudflare R2](https://dash.cloudflare.com/) → **Object Storage → R2**. Cloudflare requires an [active R2 subscription](https://developers.cloudflare.com/r2/get-started/). Checkout can require a payment method even with free monthly allowances. If billing is not approved, leave R2 inactive and continue locally. Keep public development URLs and public custom bucket domains disabled. Skip creation for an existing dedicated bucket. Do not overwrite existing rules without comparing and merging them first.
 
 ```powershell
 npx wrangler r2 bucket create cloudvault-files
@@ -104,7 +106,7 @@ The Vite build reads the R2 origin for the HTML Content Security Policy. The end
 
 ## 5. Verify, publish and monitor
 
-Set the Vercel project root to the repository root. Use Node 24, `npm ci --include=dev`, `npm run build` and `client/dist`. The API entry is `api/index.js`. Do not deploy the client folder as a second project.
+Set the Vercel project root to the repository root. Use Node 24, `npm ci --include=dev`, `npm run build` and `client/dist`. The API entry is `api/index.js`. Do not deploy the client folder as a second project. With [clean URLs enabled](https://vercel.com/docs/frameworks/frontend/vite), the rewrite destinations must be `/api` and `/`. After deployment, verify that direct navigation to `/login` returns the app, `/api/auth/me` without a cookie returns a JSON 401 and `/api/health` returns JSON. A successful response at `/api` alone does not verify nested routes.
 
 ```powershell
 npm run lint
