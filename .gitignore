@@ -10,3 +10,15 @@ yarn-error.log*
 uploads/
 .DS_Store
 Thumbs.db
+
+.env.*
+!.env.example
+.vercel/
+.wrangler/
+coverage/
+test-results/
+playwright-report/
+*.pem
+*.key
+*.har
+.local/

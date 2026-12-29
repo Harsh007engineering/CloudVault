@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { KeyRound, Copy, Check, Download, AlertTriangle, ArrowRight } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
 
@@ -76,8 +76,8 @@ export default function RecoveryCodesModal({ codes = [], onClose, isRegeneration
               <div
                 key={index}
                 className={`flex items-center justify-between font-mono text-sm tracking-widest px-4 py-2.5 rounded-xl border shadow-sm ${
-                  isDark 
-                    ? 'bg-slate-800/90 border-slate-700/80 text-white' 
+                  isDark
+                    ? 'bg-slate-800/90 border-slate-700/80 text-white'
                     : 'bg-white border-slate-200 text-slate-900'
                 }`}
               >
@@ -94,8 +94,8 @@ export default function RecoveryCodesModal({ codes = [], onClose, isRegeneration
             type="button"
             onClick={handleCopy}
             className={`flex items-center justify-center gap-1.5 py-2.5 px-3 border rounded-xl text-xs font-semibold transition-colors ${
-              isDark 
-                ? 'border-slate-700 text-slate-200 hover:bg-slate-800' 
+              isDark
+                ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
                 : 'border-slate-300 text-slate-700 hover:bg-slate-100 shadow-sm'
             }`}
           >
@@ -107,8 +107,8 @@ export default function RecoveryCodesModal({ codes = [], onClose, isRegeneration
             type="button"
             onClick={handleDownload}
             className={`flex items-center justify-center gap-1.5 py-2.5 px-3 border rounded-xl text-xs font-semibold transition-colors ${
-              isDark 
-                ? 'border-slate-700 text-slate-200 hover:bg-slate-800' 
+              isDark
+                ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
                 : 'border-slate-300 text-slate-700 hover:bg-slate-100 shadow-sm'
             }`}
           >

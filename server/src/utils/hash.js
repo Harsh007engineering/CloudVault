@@ -56,5 +56,5 @@ module.exports = {
   hashPassword,
   comparePassword,
   hashRecoveryCode,
-  generateRecoveryCodes
+  generateRecoveryCodes,
 };

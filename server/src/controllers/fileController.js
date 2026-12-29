@@ -1,120 +1,24 @@
-const crypto = require('crypto');
 const path = require('path');
 const File = require('../models/File');
 const User = require('../models/User');
-const storageService = require('../services/storage/storageService');
-const { sanitizeFilename, validateFileType, validateFileSize } = require('../utils/fileValidator');
+const { name, id, literal } = require('../utils/validation');
+const { purge } = require('../services/objects');
+const { download } = require('../services/download');
 const { sendSuccess, sendError } = require('../utils/response');
 
-/**
- * Upload single or multiple files
- * Enforces per-file size limits and overall user storage quota
- */
-const uploadFiles = async (req, res, next) => {
-  try {
-    const files = req.files || (req.file ? [req.file] : []);
-
-    if (!files || files.length === 0) {
-      return sendError(res, 'No files were provided for upload.', 400);
-    }
-
-    // 1. Calculate total size of all incoming files
-    const totalUploadSize = files.reduce((sum, file) => sum + file.size, 0);
-
-    // 2. Fetch fresh user storage data
-    const user = await User.findById(req.user._id);
-    if (!user) {
-      return sendError(res, 'User account not found.', 404);
-    }
-
-    // 3. Validate user storage quota
-    if (user.storageUsed + totalUploadSize > user.storageLimit) {
-      const remainingBytes = Math.max(0, user.storageLimit - user.storageUsed);
-      const remainingMiB = (remainingBytes / (1024 * 1024)).toFixed(2);
-      const neededMiB = (totalUploadSize / (1024 * 1024)).toFixed(2);
-
-      return sendError(
-        res,
-        `Not enough storage space. You have ${remainingMiB} MiB remaining, but attempted to upload ${neededMiB} MiB.`,
-        400,
-        { remainingBytes, neededBytes: totalUploadSize }
-      );
-    }
-
-    // 4. Validate each file before doing any uploads
-    for (const file of files) {
-      const sizeValidation = validateFileSize(file.size);
-      if (!sizeValidation.isValid) {
-        return sendError(res, `${file.originalname}: ${sizeValidation.error}`, 400);
-      }
-
-      const typeValidation = validateFileType(file.originalname, file.mimetype);
-      if (!typeValidation.isValid) {
-        return sendError(res, `${file.originalname}: ${typeValidation.error}`, 400);
-      }
-    }
-
-    // 5. Perform uploads and create database records
-    const uploadedRecords = [];
-    let successfulBytes = 0;
-
-    for (const file of files) {
-      const sanitizedName = sanitizeFilename(file.originalname);
-      const ext = path.extname(sanitizedName).toLowerCase();
-      const uniqueId = crypto.randomUUID();
-      const storageKey = `users/${user._id}/${uniqueId}${ext}`;
-
-      // Upload to object storage provider (Cloudflare R2 or Local)
-      await storageService.upload(file.buffer, storageKey, file.mimetype);
-
-      // Create MongoDB file metadata record
-      const fileRecord = await File.create({
-        userId: user._id,
-        originalName: sanitizedName,
-        storageKey,
-        mimeType: file.mimetype || 'application/octet-stream',
-        size: file.size
-      });
-
-      uploadedRecords.push(fileRecord);
-      successfulBytes += file.size;
-    }
-
-    // 6. Atomically increment user's storage usage
-    const updatedUser = await User.findByIdAndUpdate(
-      user._id,
-      { $inc: { storageUsed: successfulBytes } },
-      { new: true }
-    );
-
-    return sendSuccess(res, {
-      files: uploadedRecords,
-      storageUsed: updatedUser.storageUsed,
-      storageLimit: updatedUser.storageLimit
-    }, `Successfully uploaded ${uploadedRecords.length} file(s).`, 201);
-
-  } catch (error) {
-    next(error);
-  }
-};
-
-/**
- * Get all files belonging to authenticated user
- * Supports server-side search and multi-criteria sorting
- */
 const getFiles = async (req, res, next) => {
   try {
     const { search, sort = 'date_desc', starred } = req.query;
 
     // Strict ownership filter: strictly authenticated user's ID
-    const filter = { userId: req.user._id };
+    const filter = { userId: req.user._id, deletedAt: null, deleting: null };
 
     if (starred === 'true') {
       filter.isStarred = true;
     }
 
-    if (search && search.trim()) {
-      filter.originalName = { $regex: search.trim(), $options: 'i' };
+    if (typeof search === 'string' && search.trim()) {
+      filter.originalName = { $regex: literal(search), $options: 'i' };
     }
 
     // Sort order mapping
@@ -125,7 +29,7 @@ const getFiles = async (req, res, next) => {
       date_asc: { createdAt: 1 },
       size_desc: { size: -1 },
       size_asc: { size: 1 },
-      type_asc: { mimeType: 1 }
+      type_asc: { mimeType: 1 },
     };
 
     const sortOption = sortMap[sort] || { createdAt: -1 };
@@ -140,9 +44,8 @@ const getFiles = async (req, res, next) => {
       files,
       totalFiles,
       storageUsed: freshUser.storageUsed,
-      storageLimit: freshUser.storageLimit
+      storageLimit: freshUser.storageLimit,
     });
-
   } catch (error) {
     next(error);
   }
@@ -154,8 +57,10 @@ const getFiles = async (req, res, next) => {
 const getFile = async (req, res, next) => {
   try {
     const file = await File.findOne({
-      _id: req.params.id,
-      userId: req.user._id
+      _id: id(req.params.id),
+      deletedAt: null,
+      deleting: null,
+      userId: req.user._id,
     });
 
     if (!file) {
@@ -175,30 +80,17 @@ const getFile = async (req, res, next) => {
 const downloadFile = async (req, res, next) => {
   try {
     const file = await File.findOne({
-      _id: req.params.id,
-      userId: req.user._id
+      _id: id(req.params.id),
+      deletedAt: null,
+      deleting: null,
+      userId: req.user._id,
     });
 
     if (!file) {
       return sendError(res, 'File not found.', 404);
     }
 
-    // University public computer hardening: prevent browser/proxy disk caching of academic files
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, private');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-
-    // Support inline viewing for previewing files in browser without forced download
-    const isInline = req.query.inline === 'true' || req.query.view === 'true';
-    const dispositionType = isInline ? 'inline' : 'attachment';
-
-    res.setHeader('Content-Disposition', `${dispositionType}; filename="${encodeURIComponent(file.originalName)}"`);
-    res.setHeader('Content-Type', file.mimeType || 'application/octet-stream');
-    res.setHeader('Content-Length', file.size);
-
-    const stream = await storageService.downloadStream(file.storageKey);
-    stream.pipe(res);
-
+    return await download(res, file, req.query.inline === 'true' || req.query.view === 'true');
   } catch (error) {
     next(error);
   }
@@ -216,15 +108,17 @@ const renameFile = async (req, res, next) => {
     }
 
     const file = await File.findOne({
-      _id: req.params.id,
-      userId: req.user._id
+      _id: id(req.params.id),
+      deletedAt: null,
+      deleting: null,
+      userId: req.user._id,
     });
 
     if (!file) {
       return sendError(res, 'File not found.', 404);
     }
 
-    let sanitized = sanitizeFilename(newName.trim());
+    let sanitized = name(newName);
 
     // Preserve original extension if user didn't specify one
     const originalExt = path.extname(file.originalName).toLowerCase();
@@ -234,11 +128,11 @@ const renameFile = async (req, res, next) => {
       sanitized += originalExt;
     }
 
+    if (newExt && newExt !== originalExt) return sendError(res, 'Keep the original extension.', 400);
     file.originalName = sanitized;
     await file.save();
 
     return sendSuccess(res, { file }, 'File renamed successfully.');
-
   } catch (error) {
     next(error);
   }
@@ -247,55 +141,24 @@ const renameFile = async (req, res, next) => {
 /**
  * Delete a file permanently from storage and database
  */
-const deleteFile = async (req, res, next) => {
-  try {
-    const file = await File.findOne({
-      _id: req.params.id,
-      userId: req.user._id
-    });
-
-    if (!file) {
-      return sendError(res, 'File not found.', 404);
-    }
-
-    // 1. Delete physical object from storage provider
-    await storageService.delete(file.storageKey);
-
-    // 2. Remove file document from MongoDB
-    await File.deleteOne({ _id: file._id });
-
-    // 3. Atomically decrement user's storage usage
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { $inc: { storageUsed: -file.size } },
-      { new: true }
-    );
-
-    // Safety check: ensure storageUsed is never negative
-    if (updatedUser.storageUsed < 0) {
-      updatedUser.storageUsed = 0;
-      await updatedUser.save();
-    }
-
-    return sendSuccess(res, {
-      fileId: file._id,
-      storageUsed: updatedUser.storageUsed,
-      storageLimit: updatedUser.storageLimit
-    }, 'File deleted permanently.');
-
-  } catch (error) {
-    next(error);
-  }
+const batchDelete = async (req, res) => {
+  const userId = req.user._id;
+  const ids = req.params.id ? [req.params.id] : req.body.fileIds;
+  if (!Array.isArray(ids) || !ids.length || ids.length > 500)
+    return sendError(res, 'Select 1 to 500 files.', 400);
+  const deletedIds = [];
+  for (const fileId of new Set(ids.map(id))) deletedIds.push(await purge(userId, { _id: fileId }));
+  const { storageUsed, storageLimit } = await User.findById(userId);
+  return sendSuccess(res, { deletedIds, deletedCount: deletedIds.length, storageUsed, storageLimit });
 };
-
-/**
- * Toggle favorite/starred status of a file
- */
+const deleteFile = batchDelete;
 const toggleStar = async (req, res, next) => {
   try {
     const file = await File.findOne({
-      _id: req.params.id,
-      userId: req.user._id
+      _id: id(req.params.id),
+      deletedAt: null,
+      deleting: null,
+      userId: req.user._id,
     });
 
     if (!file) {
@@ -311,60 +174,6 @@ const toggleStar = async (req, res, next) => {
   }
 };
 
-/**
- * Batch delete multiple files in a single atomic transaction
- */
-const batchDelete = async (req, res, next) => {
-  try {
-    const { fileIds } = req.body;
-
-    if (!Array.isArray(fileIds) || fileIds.length === 0) {
-      return sendError(res, 'No file IDs provided for deletion.', 400);
-    }
-
-    const files = await File.find({
-      _id: { $in: fileIds },
-      userId: req.user._id
-    });
-
-    if (files.length === 0) {
-      return sendError(res, 'No matching files found.', 404);
-    }
-
-    let totalReclaimedBytes = 0;
-    for (const file of files) {
-      await storageService.delete(file.storageKey);
-      totalReclaimedBytes += file.size;
-    }
-
-    await File.deleteMany({ _id: { $in: files.map(f => f._id) } });
-
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { $inc: { storageUsed: -totalReclaimedBytes } },
-      { new: true }
-    );
-
-    if (updatedUser.storageUsed < 0) {
-      updatedUser.storageUsed = 0;
-      await updatedUser.save();
-    }
-
-    return sendSuccess(res, {
-      deletedCount: files.length,
-      deletedIds: files.map(f => f._id),
-      storageUsed: updatedUser.storageUsed,
-      storageLimit: updatedUser.storageLimit
-    }, `Successfully deleted ${files.length} file(s).`);
-
-  } catch (error) {
-    next(error);
-  }
-};
-
-/**
- * Get storage breakdown by academic category
- */
 const getStorageStats = async (req, res, next) => {
   try {
     const files = await File.find({ userId: req.user._id });
@@ -376,7 +185,7 @@ const getStorageStats = async (req, res, next) => {
       presentations: { count: 0, bytes: 0, label: 'Presentations' },
       code: { count: 0, bytes: 0, label: 'Code' },
       archives: { count: 0, bytes: 0, label: 'Archives' },
-      other: { count: 0, bytes: 0, label: 'Other' }
+      other: { count: 0, bytes: 0, label: 'Other' },
     };
 
     for (const file of files) {
@@ -393,7 +202,25 @@ const getStorageStats = async (req, res, next) => {
       } else if (['.ppt', '.pptx'].includes(ext)) {
         breakdown.presentations.count += 1;
         breakdown.presentations.bytes += file.size;
-      } else if (['.py', '.java', '.cpp', '.c', '.cs', '.js', '.jsx', '.ts', '.tsx', '.html', '.css', '.json', '.sql', '.sh', '.md'].includes(ext)) {
+      } else if (
+        [
+          '.py',
+          '.java',
+          '.cpp',
+          '.c',
+          '.cs',
+          '.js',
+          '.jsx',
+          '.ts',
+          '.tsx',
+          '.html',
+          '.css',
+          '.json',
+          '.sql',
+          '.sh',
+          '.md',
+        ].includes(ext)
+      ) {
         breakdown.code.count += 1;
         breakdown.code.bytes += file.size;
       } else if (['.zip', '.rar', '.7z'].includes(ext)) {
@@ -411,7 +238,7 @@ const getStorageStats = async (req, res, next) => {
       breakdown,
       storageUsed: freshUser.storageUsed,
       storageLimit: freshUser.storageLimit,
-      totalFiles: files.length
+      totalFiles: files.length,
     });
   } catch (error) {
     next(error);
@@ -419,7 +246,6 @@ const getStorageStats = async (req, res, next) => {
 };
 
 module.exports = {
-  uploadFiles,
   getFiles,
   getFile,
   downloadFile,
@@ -427,5 +253,5 @@ module.exports = {
   deleteFile,
   toggleStar,
   batchDelete,
-  getStorageStats
+  getStorageStats,
 };

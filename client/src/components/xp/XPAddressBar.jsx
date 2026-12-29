@@ -1,5 +1,4 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+
 import { XPFolderIcon } from './XPIcons';
 
 export default function XPAddressBar({

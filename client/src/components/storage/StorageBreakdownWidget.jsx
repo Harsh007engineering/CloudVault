@@ -1,4 +1,3 @@
-import React from 'react';
 import { HardDrive, FileText, Image as ImageIcon, FileSpreadsheet, Presentation, FileCode, FileArchive, HelpCircle, AlertCircle } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
 import { formatBytes } from '../../utils/formatters';
@@ -39,8 +38,8 @@ export default function StorageBreakdownWidget({ stats, user }) {
 
   return (
     <div className={`rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 backdrop-blur-xl border transition-all ${
-      isDark 
-        ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+      isDark
+        ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
         : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
     }`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
@@ -77,8 +76,8 @@ export default function StorageBreakdownWidget({ stats, user }) {
       {/* Near Quota Warning Banner (if under 50 MiB remaining) */}
       {isNearQuota && totalUsed > 0 && (
         <div className={`mt-3 px-3 py-2 rounded-xl text-xs flex items-center gap-2 border ${
-          isDark 
-            ? 'bg-amber-950/40 border-amber-800/60 text-amber-300' 
+          isDark
+            ? 'bg-amber-950/40 border-amber-800/60 text-amber-300'
             : 'bg-amber-50 border-amber-200 text-amber-800'
         }`}>
           <AlertCircle className="w-4 h-4 shrink-0 text-amber-500" />

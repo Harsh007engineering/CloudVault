@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -34,7 +34,7 @@ export default function DeleteModal({ file, isOpen, onClose, onDeleted }) {
   if (isXP) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40">
-        <div 
+        <div
           role="dialog"
           aria-modal="true"
           className="xp-window-dialog w-full max-w-sm select-none animate-scale-in"

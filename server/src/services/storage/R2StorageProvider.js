@@ -1,66 +1,90 @@
-const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+const {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  HeadBucketCommand,
+  HeadObjectCommand,
+  CopyObjectCommand,
+  DeleteObjectCommand,
+  ListObjectsV2Command,
+} = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
-const IStorageProvider = require('./IStorageProvider');
-
-class R2StorageProvider extends IStorageProvider {
-  constructor({ endpoint, bucket, accessKeyId, secretAccessKey, region = 'auto' }) {
-    super();
+class R2 {
+  constructor({ endpoint, bucket, region, accessKeyId, secretAccessKey }) {
     this.bucket = bucket;
     this.client = new S3Client({
       endpoint,
       region,
-      credentials: {
-        accessKeyId,
-        secretAccessKey
-      }
+      forcePathStyle: true,
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      credentials: { accessKeyId, secretAccessKey },
     });
   }
-
-  async upload(fileData, storageKey, mimeType) {
-    const command = new PutObjectCommand({
-      Bucket: this.bucket,
-      Key: storageKey,
-      Body: fileData,
-      ContentType: mimeType
+  send(Command, Key, options = {}) {
+    return this.client.send(new Command({ Bucket: this.bucket, Key, ...options }), {
+      abortSignal: AbortSignal.timeout(15000),
     });
-
-    await this.client.send(command);
-    return { key: storageKey };
   }
-
-  async downloadStream(storageKey) {
-    const command = new GetObjectCommand({
-      Bucket: this.bucket,
-      Key: storageKey
-    });
-
-    const response = await this.client.send(command);
-    return response.Body;
-  }
-
-  async delete(storageKey) {
-    try {
-      const command = new DeleteObjectCommand({
-        Bucket: this.bucket,
-        Key: storageKey
-      });
-      await this.client.send(command);
-      return true;
-    } catch (err) {
-      console.error(`[R2StorageProvider] Failed to delete file ${storageKey}:`, err);
-      return false;
+  async ready() {
+    if (!this.check || Date.now() > this.until) {
+      this.until = Date.now() + 15000;
+      this.check = this.send(HeadBucketCommand).then(
+        () => true,
+        () => false
+      );
     }
+    return this.check;
   }
-
-  async getDownloadUrl(storageKey, originalName, expiresInSeconds = 300) {
-    const command = new GetObjectCommand({
-      Bucket: this.bucket,
-      Key: storageKey,
-      ResponseContentDisposition: `attachment; filename="${encodeURIComponent(originalName)}"`
+  signUpload({ storageKey: Key, size: ContentLength, mimeType: ContentType }) {
+    return getSignedUrl(
+      this.client,
+      new PutObjectCommand({ Bucket: this.bucket, Key, ContentLength, ContentType }),
+      { expiresIn: 300, signableHeaders: new Set(['content-type', 'content-length']) }
+    );
+  }
+  head(key) {
+    return this.send(HeadObjectCommand, key);
+  }
+  async sample(key, etag) {
+    const { Body } = await this.send(GetObjectCommand, key, { Range: 'bytes=0-511', IfMatch: etag });
+    return Buffer.from(await Body.transformToByteArray());
+  }
+  // The PUT capability remains usable for five minutes. Never serve its mutable key.
+  promote(key, dest, etag, type) {
+    return this.send(CopyObjectCommand, dest, {
+      CopySource: this.bucket + '/' + key,
+      CopySourceIfMatch: etag,
+      MetadataDirective: 'REPLACE',
+      ContentType: type,
+      CacheControl: 'private, no-store',
     });
-
-    return await getSignedUrl(this.client, command, { expiresIn: expiresInSeconds });
+  }
+  async delete(key) {
+    await this.send(DeleteObjectCommand, key);
+    return true;
+  }
+  async downloadStream(key, range) {
+    return (await this.send(GetObjectCommand, key, { Range: range })).Body;
+  }
+  getDownloadUrl(key, disposition, type) {
+    return getSignedUrl(
+      this.client,
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        ResponseContentDisposition: disposition,
+        ResponseContentType: type,
+        ResponseCacheControl: 'private, no-store',
+      }),
+      { expiresIn: 60 }
+    );
+  }
+  list(token) {
+    return this.send(ListObjectsV2Command, undefined, {
+      Prefix: 'users/',
+      ContinuationToken: token,
+      MaxKeys: 250,
+    });
   }
 }
-
-module.exports = R2StorageProvider;
+module.exports = R2;

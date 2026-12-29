@@ -18,9 +18,9 @@ const getMetrics = async (req, res, next) => {
         $group: {
           _id: null,
           totalStorageUsed: { $sum: '$storageUsed' },
-          totalStorageLimit: { $sum: '$storageLimit' }
-        }
-      }
+          totalStorageLimit: { $sum: '$storageLimit' },
+        },
+      },
     ]);
 
     const stats = storageStats[0] || { totalStorageUsed: 0, totalStorageLimit: 0 };
@@ -29,7 +29,7 @@ const getMetrics = async (req, res, next) => {
       totalUsers,
       totalFiles,
       totalStorageUsed: stats.totalStorageUsed,
-      totalStorageLimit: stats.totalStorageLimit
+      totalStorageLimit: stats.totalStorageLimit,
     });
   } catch (error) {
     next(error);
@@ -44,8 +44,8 @@ const getUsers = async (req, res, next) => {
     const { search, page = 1, limit = 50 } = req.query;
     const filter = {};
 
-    if (search && search.trim()) {
-      filter.username = { $regex: search.trim(), $options: 'i' };
+    if (typeof search === 'string' && search.trim()) {
+      filter.username = { $regex: require('../utils/validation').literal(search), $options: 'i' };
     }
 
     const skip = (parseInt(page, 10) - 1) * parseInt(limit, 10);
@@ -64,7 +64,7 @@ const getUsers = async (req, res, next) => {
         const fileCount = await File.countDocuments({ userId: u._id });
         return {
           ...u.toJSON(),
-          fileCount
+          fileCount,
         };
       })
     );
@@ -73,7 +73,7 @@ const getUsers = async (req, res, next) => {
       users: usersWithCounts,
       total,
       page: parseInt(page, 10),
-      pages: Math.ceil(total / parseInt(limit, 10))
+      pages: Math.ceil(total / parseInt(limit, 10)),
     });
   } catch (error) {
     next(error);
@@ -103,6 +103,7 @@ const updateUserStatus = async (req, res, next) => {
     }
 
     user.accountStatus = status;
+    user.$inc('sessionVersion', 1);
     await user.save();
 
     return sendSuccess(res, { user: user.toJSON() }, `User status updated to ${status}.`);
@@ -120,8 +121,13 @@ const updateUserQuota = async (req, res, next) => {
     const { storageLimitBytes } = req.body;
 
     const limit = parseInt(storageLimitBytes, 10);
-    if (isNaN(limit) || limit < 1048576) { // Minimum 1 MiB
-      return sendError(res, 'Storage limit must be a valid number of at least 1 MiB (1048576 bytes).', 400);
+    if (isNaN(limit) || limit < 1048576) {
+      // Minimum 1 MiB
+      return sendError(
+        res,
+        'Storage limit must be a valid number of at least 1 MiB (1048576 bytes).',
+        400
+      );
     }
 
     const user = await User.findById(id);
@@ -129,12 +135,19 @@ const updateUserQuota = async (req, res, next) => {
       return sendError(res, 'User not found.', 404);
     }
 
+    if (
+      !Number.isSafeInteger(limit) ||
+      !(await User.findOneAndUpdate({ _id: id, storageUsed: { $lte: limit } }, { storageLimit: limit }))
+    )
+      return sendError(res, 'Cannot reduce quota below reserved or used space.', 409);
     user.storageLimit = limit;
-    await user.save();
-
-    return sendSuccess(res, {
-      user: user.toJSON()
-    }, `Storage limit updated to ${(limit / (1024 * 1024)).toFixed(2)} MiB.`);
+    return sendSuccess(
+      res,
+      {
+        user: user.toJSON(),
+      },
+      `Storage limit updated to ${(limit / (1024 * 1024)).toFixed(2)} MiB.`
+    );
   } catch (error) {
     next(error);
   }
@@ -154,16 +167,21 @@ const generateTemporaryPassword = async (req, res, next) => {
     }
 
     // Generate random secure temporary password
-    const temporaryPassword = `Temp-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const temporaryPassword = `Temp-${crypto.randomBytes(16).toString('hex').toUpperCase()}`;
 
     user.passwordHash = await hashPassword(temporaryPassword);
     user.forcePasswordChange = true;
+    user.$inc('sessionVersion', 1);
     await user.save();
 
-    return sendSuccess(res, {
-      username: user.username,
-      temporaryPassword
-    }, 'Temporary password generated. The student must change it upon their next login.');
+    return sendSuccess(
+      res,
+      {
+        username: user.username,
+        temporaryPassword,
+      },
+      'Temporary password generated. The student must change it upon their next login.'
+    );
   } catch (error) {
     next(error);
   }
@@ -174,5 +192,5 @@ module.exports = {
   getUsers,
   updateUserStatus,
   updateUserQuota,
-  generateTemporaryPassword
+  generateTemporaryPassword,
 };

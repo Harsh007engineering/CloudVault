@@ -7,3 +7,8 @@ client/dist
 uploads
 .DS_Store
 *.log
+
+**/.env*
+**/uploads
+.vercel
+.local

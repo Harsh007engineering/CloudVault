@@ -5,7 +5,7 @@
 const sendSuccess = (res, data = null, message = 'Success', statusCode = 200) => {
   const response = {
     success: true,
-    message
+    message,
   };
 
   if (data !== null) {
@@ -18,7 +18,7 @@ const sendSuccess = (res, data = null, message = 'Success', statusCode = 200) =>
 const sendError = (res, message = 'An error occurred', statusCode = 400, errors = null) => {
   const response = {
     success: false,
-    message
+    message,
   };
 
   if (errors) {
@@ -30,5 +30,5 @@ const sendError = (res, message = 'An error occurred', statusCode = 400, errors 
 
 module.exports = {
   sendSuccess,
-  sendError
+  sendError,
 };

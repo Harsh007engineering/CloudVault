@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import  { useEffect, useRef } from 'react';
 import { Download, Edit3, Trash2, Eye, Star, Info } from 'lucide-react';
 
 export default function XPContextMenu({
@@ -43,13 +43,13 @@ export default function XPContextMenu({
   };
 
   return (
-    <div 
+    <div
       ref={menuRef}
       style={style}
       className="xp-context-menu select-none"
       onClick={(e) => e.stopPropagation()}
     >
-      <div 
+      <div
         className="xp-context-menu-item font-bold"
         onClick={() => { onClose(); onPreview(file); }}
       >
@@ -57,7 +57,7 @@ export default function XPContextMenu({
         <span><u>O</u>pen / Preview</span>
       </div>
 
-      <div 
+      <div
         className="xp-context-menu-item"
         onClick={() => { onClose(); onDownload(file); }}
       >
@@ -67,7 +67,7 @@ export default function XPContextMenu({
 
       <div className="xp-dropdown-separator" />
 
-      <div 
+      <div
         className="xp-context-menu-item"
         onClick={() => { onClose(); onRename(file); }}
       >
@@ -75,7 +75,7 @@ export default function XPContextMenu({
         <span>Rena<u>m</u>e</span>
       </div>
 
-      <div 
+      <div
         className="xp-context-menu-item"
         onClick={() => { onClose(); onToggleStar(file); }}
       >
@@ -83,7 +83,7 @@ export default function XPContextMenu({
         <span>{file.isStarred ? 'Unstar' : 'Add to Starred'}</span>
       </div>
 
-      <div 
+      <div
         className="xp-context-menu-item text-red-700"
         onClick={() => { onClose(); onDelete(file); }}
       >
@@ -93,7 +93,7 @@ export default function XPContextMenu({
 
       <div className="xp-dropdown-separator" />
 
-      <div 
+      <div
         className="xp-context-menu-item"
         onClick={() => { onClose(); onProperties && onProperties(file); }}
       >

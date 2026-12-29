@@ -1,27 +1,52 @@
-const dotenv = require('dotenv');
-const path = require('path');
-
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-
-const config = {
-  env: process.env.NODE_ENV || 'development',
-  isProduction: process.env.NODE_ENV === 'production',
-  port: parseInt(process.env.PORT, 10) || 5000,
-  mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/cloudvault',
-  sessionSecret: process.env.SESSION_SECRET || 'fallback_session_secret_replace_in_prod',
-  sessionMaxAge: parseInt(process.env.SESSION_MAX_AGE, 10) || 7200000, // 2 hours
-  clientUrl: process.env.CLIENT_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:5173'),
-  defaultStorageLimit: parseInt(process.env.DEFAULT_STORAGE_LIMIT, 10) || 524288000, // 500 MiB
-  maxFileSize: parseInt(process.env.MAX_FILE_SIZE, 10) || 26214400, // 25 MiB
-  storageProvider: process.env.STORAGE_PROVIDER || 'local',
-  localStoragePath: process.env.LOCAL_STORAGE_PATH ? path.resolve(process.env.LOCAL_STORAGE_PATH) : (process.env.VERCEL ? '/tmp/uploads' : path.resolve(__dirname, '../../../uploads')),
+const path = require('node:path');
+const { randomBytes } = require('node:crypto');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+const e = process.env;
+const isProduction = e.NODE_ENV === 'production' || !!e.VERCEL;
+const sessionSecret = e.SESSION_SECRET || (!isProduction && randomBytes(48).toString('hex'));
+if (
+  !sessionSecret ||
+  sessionSecret.length < 32 ||
+  new Set(sessionSecret).size < 12 ||
+  /replace|change.me|example|fallback/i.test(sessionSecret)
+)
+  throw Error('Set SESSION_SECRET to a strong random value (48 bytes recommended)');
+if (isProduction && (!e.MONGODB_URI || !e.CLIENT_URL))
+  throw Error('MONGODB_URI and CLIENT_URL are required in production');
+const origins = (e.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => {
+  const url = new URL(s.trim());
+  if (
+    url.origin !== s.trim().replace(/\/$/, '') ||
+    !(isProduction ? ['https:'] : ['http:', 'https:']).includes(url.protocol)
+  )
+    throw Error('CLIENT_URL must contain exact trusted origins');
+  return url.origin;
+});
+function limit(key, fallback) {
+  const value = Number(e[key] || fallback);
+  if (!Number.isSafeInteger(value) || value <= 0) throw Error('Invalid ' + key);
+  return value;
+}
+const siteKey = e.VITE_TURNSTILE_SITE_KEY;
+if (!!siteKey !== !!e.TURNSTILE_SECRET_KEY) throw Error('Configure both Turnstile keys or neither');
+module.exports = {
+  isProduction,
+  env: e.NODE_ENV || 'development',
+  origins,
+  sessionSecret,
+  port: limit('PORT', 5000),
+  mongodbUri: e.MONGODB_URI || 'mongodb://127.0.0.1:27017/cloudvault?replicaSet=rs0',
+  sessionMaxAge: limit('SESSION_MAX_AGE', 1800000),
+  defaultStorageLimit: limit('DEFAULT_STORAGE_LIMIT', 524288000),
+  maxFileSize: limit('MAX_FILE_SIZE', 26214400),
+  storageProvider: e.STORAGE_PROVIDER || 'local',
+  localStoragePath: path.resolve(e.LOCAL_STORAGE_PATH || path.join(__dirname, '../../../uploads')),
   r2: {
-    endpoint: process.env.R2_ENDPOINT || '',
-    bucket: process.env.R2_BUCKET || '',
-    accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
-    region: process.env.R2_REGION || 'auto'
-  }
+    endpoint: e.R2_ENDPOINT,
+    bucket: e.R2_BUCKET,
+    region: e.R2_REGION || 'auto',
+    accessKeyId: e.R2_ACCESS_KEY_ID,
+    secretAccessKey: e.R2_SECRET_ACCESS_KEY,
+  },
+  turnstile: e.TURNSTILE_SECRET_KEY,
 };
-
-module.exports = config;

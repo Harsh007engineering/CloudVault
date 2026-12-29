@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import { Edit2, X } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -40,7 +40,7 @@ export default function RenameModal({ file, isOpen, onClose, onRenamed }) {
   if (isXP) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40">
-        <div 
+        <div
           role="dialog"
           aria-modal="true"
           className="xp-window-dialog w-full max-w-sm select-none animate-scale-in"
@@ -141,8 +141,8 @@ export default function RenameModal({ file, isOpen, onClose, onRenamed }) {
             required
             autoFocus
             className={`w-full px-3.5 py-2.5 text-sm rounded-xl focus:outline-none transition-all ${
-              isDark 
-                ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50' 
+              isDark
+                ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50'
                 : 'bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-300 text-slate-900 focus:ring-4 focus:ring-brand-500/15 shadow-sm'
             }`}
           />

@@ -67,7 +67,7 @@ If you haven't already:
 4. Under **Network Access**, click **Add IP Address** > select **Allow Access from Anywhere** (`0.0.0.0/0`) so Vercel's dynamic serverless IP pool can connect.
 5. In your cluster dashboard, click **Connect** > **Drivers** > copy your connection string:
    ```text
-   mongodb+srv://<username>:<password>@cluster0.mongodb.net/cloudvault?retryWrites=true&w=majority
+   mongodb+srv://<credentials>@cluster0.mongodb.net/cloudvault?retryWrites=true&w=majority
    ```
 
 ---
@@ -102,7 +102,7 @@ For persistent cloud file storage with zero egress fees:
 | Key | Example Value | Description |
 | :--- | :--- | :--- |
 | `NODE_ENV` | `production` | Production environment flag |
-| `MONGODB_URI` | `mongodb+srv://user:pass@cluster.mongodb.net/cloudvault?retryWrites=true&w=majority` | Your MongoDB Atlas connection URI |
+| `MONGODB_URI` | `mongodb+srv://<credentials>@cluster.mongodb.net/cloudvault?retryWrites=true&w=majority` | Your MongoDB Atlas connection URI |
 | `SESSION_SECRET` | `c987a2f16e45b...` *(64 random hex chars)* | Secret used to sign session cookies |
 | `SESSION_MAX_AGE` | `7200000` | Session lifetime (2 hours in ms) |
 | `STORAGE_PROVIDER` | `r2` *(or `local`)* | Storage backend (`r2` recommended) |

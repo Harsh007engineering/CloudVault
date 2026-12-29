@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import  { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import api from '../services/api';
 
 const AuthContext = createContext(null);
@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
   const signup = useCallback(async (username, password, confirmPassword) => {
     const res = await api.post('/auth/signup', { username, password, confirmPassword });
     if (res.success && res.data?.user) {
-      setUser(res.data.user);
+      // Keep the recovery sheet mounted until explicitly acknowledged.
       return res.data; // Includes plaintext recoveryCodes to display ONCE!
     }
     throw new Error(res.message || 'Signup failed');

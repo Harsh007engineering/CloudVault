@@ -1,5 +1,10 @@
 const User = require('../models/User');
-const { hashPassword, comparePassword, hashRecoveryCode, generateRecoveryCodes } = require('../utils/hash');
+const {
+  hashPassword,
+  comparePassword,
+  hashRecoveryCode,
+  generateRecoveryCodes,
+} = require('../utils/hash');
 const { sendSuccess, sendError } = require('../utils/response');
 
 /**
@@ -23,7 +28,11 @@ const signup = async (req, res, next) => {
 
     const usernameRegex = /^[a-zA-Z0-9_-]+$/;
     if (!usernameRegex.test(trimmedUsername)) {
-      return sendError(res, 'Username can only contain letters, numbers, underscores, and hyphens without spaces.', 400);
+      return sendError(
+        res,
+        'Username can only contain letters, numbers, underscores, and hyphens without spaces.',
+        400
+      );
     }
 
     if (password.length < 8) {
@@ -45,33 +54,38 @@ const signup = async (req, res, next) => {
 
     // 4. Generate 5 secure recovery codes and hash them
     const plaintextRecoveryCodes = generateRecoveryCodes(5);
-    const hashedRecoveryCodes = plaintextRecoveryCodes.map(code => ({
+    const hashedRecoveryCodes = plaintextRecoveryCodes.map((code) => ({
       codeHash: hashRecoveryCode(code),
       used: false,
-      usedAt: null
+      usedAt: null,
     }));
 
-    // 5. Check if this is the first user (assign admin role)
-    const userCount = await User.countDocuments();
-    const role = (userCount === 0 || trimmedUsername === 'admin') ? 'admin' : 'user';
-
+    const role = 'user';
     // 6. Create user record
     const newUser = await User.create({
       username: trimmedUsername,
       passwordHash,
       recoveryCodes: hashedRecoveryCodes,
-      role
+      role,
     });
 
     // 7. Establish server-side session
-    req.session.userId = newUser._id;
+    await new Promise((resolve, reject) =>
+      req.session.regenerate((err) => (err ? reject(err) : resolve()))
+    );
+    req.session.userId = String(newUser._id);
+    req.session.version = 0;
 
     // 8. Return response with plaintext recovery codes displayed ONLY ONCE
-    return sendSuccess(res, {
-      user: newUser.toJSON(),
-      recoveryCodes: plaintextRecoveryCodes
-    }, 'Account created successfully. Please save your recovery codes.', 201);
-
+    return sendSuccess(
+      res,
+      {
+        user: newUser.toJSON(),
+        recoveryCodes: plaintextRecoveryCodes,
+      },
+      'Account created successfully. Please save your recovery codes.',
+      201
+    );
   } catch (error) {
     next(error);
   }
@@ -115,14 +129,18 @@ const login = async (req, res, next) => {
         return next(err);
       }
 
-      req.session.userId = user._id;
+      req.session.userId = String(user._id);
+      req.session.version = user.sessionVersion;
 
-      return sendSuccess(res, {
-        user: user.toJSON(),
-        forcePasswordChange: user.forcePasswordChange
-      }, 'Signed in successfully');
+      return sendSuccess(
+        res,
+        {
+          user: user.toJSON(),
+          forcePasswordChange: user.forcePasswordChange,
+        },
+        'Signed in successfully'
+      );
     });
-
   } catch (error) {
     next(error);
   }
@@ -134,8 +152,9 @@ const login = async (req, res, next) => {
 const logout = (req, res) => {
   req.session.destroy((err) => {
     if (err) {
-      console.error('Error destroying session:', err);
+      return sendError(res, 'Sign-out failed. Please retry.', 503);
     }
+    res.set('Clear-Site-Data', '"cache", "cookies", "storage"');
     res.clearCookie('cv.sid');
     return sendSuccess(res, null, 'Logged out successfully');
   });
@@ -147,7 +166,7 @@ const logout = (req, res) => {
 const getMe = async (req, res) => {
   return sendSuccess(res, {
     user: req.user.toJSON(),
-    forcePasswordChange: req.user.forcePasswordChange
+    forcePasswordChange: req.user.forcePasswordChange,
   });
 };
 
@@ -185,7 +204,9 @@ const changePassword = async (req, res, next) => {
     // Hash and update password
     user.passwordHash = await hashPassword(newPassword);
     user.forcePasswordChange = false;
+    user.$inc('sessionVersion', 1);
     await user.save();
+    req.session.version = user.sessionVersion;
 
     return sendSuccess(res, null, 'Password updated successfully');
   } catch (error) {
@@ -205,13 +226,13 @@ const forgotPassword = async (req, res, next) => {
     }
 
     const trimmedUsername = username.trim().toLowerCase();
-    const user = await User.findOne({ username: trimmedUsername });
-
-    // Always respond with success to prevent user enumeration
-    return sendSuccess(res, {
-      username: trimmedUsername,
-      exists: !!user
-    }, 'If the account exists, enter a recovery code to continue.');
+    return sendSuccess(
+      res,
+      {
+        username: trimmedUsername,
+      },
+      'If the account exists, enter a recovery code to continue.'
+    );
   } catch (error) {
     next(error);
   }
@@ -236,9 +257,7 @@ const verifyRecoveryCode = async (req, res, next) => {
     }
 
     const codeHash = hashRecoveryCode(recoveryCode);
-    const validCode = user.recoveryCodes.find(
-      c => c.codeHash === codeHash && !c.used
-    );
+    const validCode = user.recoveryCodes.find((c) => c.codeHash === codeHash && !c.used);
 
     if (!validCode) {
       return sendError(res, 'Invalid or already used recovery code.', 400);
@@ -277,23 +296,23 @@ const resetPassword = async (req, res, next) => {
     }
 
     const codeHash = hashRecoveryCode(recoveryCode);
-    const codeIndex = user.recoveryCodes.findIndex(
-      c => c.codeHash === codeHash && !c.used
+    const reset = await User.findOneAndUpdate(
+      {
+        _id: user._id,
+        accountStatus: 'active',
+        recoveryCodes: { $elemMatch: { codeHash, used: false } },
+      },
+      {
+        $set: {
+          'recoveryCodes.$.used': true,
+          'recoveryCodes.$.usedAt': new Date(),
+          passwordHash: await hashPassword(newPassword),
+          forcePasswordChange: false,
+        },
+        $inc: { sessionVersion: 1 },
+      }
     );
-
-    if (codeIndex === -1) {
-      return sendError(res, 'Invalid or already used recovery code.', 400);
-    }
-
-    // Invalidate the used recovery code (can never be reused)
-    user.recoveryCodes[codeIndex].used = true;
-    user.recoveryCodes[codeIndex].usedAt = new Date();
-
-    // Update password
-    user.passwordHash = await hashPassword(newPassword);
-    user.forcePasswordChange = false;
-    await user.save();
-
+    if (!reset) return sendError(res, 'Invalid or already used recovery code.', 400);
     // Invalidate existing sessions
     if (req.session) {
       req.session.destroy();
@@ -326,17 +345,21 @@ const regenerateRecoveryCodes = async (req, res, next) => {
 
     // Generate 5 new codes
     const newCodes = generateRecoveryCodes(5);
-    user.recoveryCodes = newCodes.map(code => ({
+    user.recoveryCodes = newCodes.map((code) => ({
       codeHash: hashRecoveryCode(code),
       used: false,
-      usedAt: null
+      usedAt: null,
     }));
 
     await user.save();
 
-    return sendSuccess(res, {
-      recoveryCodes: newCodes
-    }, 'New recovery codes generated. All previous codes are now invalid.');
+    return sendSuccess(
+      res,
+      {
+        recoveryCodes: newCodes,
+      },
+      'New recovery codes generated. All previous codes are now invalid.'
+    );
   } catch (error) {
     next(error);
   }
@@ -351,5 +374,5 @@ module.exports = {
   forgotPassword,
   verifyRecoveryCode,
   resetPassword,
-  regenerateRecoveryCodes
+  regenerateRecoveryCodes,
 };

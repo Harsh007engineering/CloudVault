@@ -12,7 +12,7 @@ const authenticateUser = async (req, res, next) => {
 
     const user = await User.findById(req.session.userId);
 
-    if (!user) {
+    if (!user || req.session.version !== user.sessionVersion) {
       // User was deleted or session is stale
       req.session.destroy();
       res.clearCookie('cv.sid');
@@ -27,7 +27,7 @@ const authenticateUser = async (req, res, next) => {
 
     // Attach authenticated user to request object
     req.user = user;
-    next();
+    return checkForcePasswordChange(req, res, next);
   } catch (error) {
     return sendError(res, 'Authentication check failed', 500);
   }
@@ -50,10 +50,15 @@ const checkForcePasswordChange = (req, res, next) => {
   if (req.user && req.user.forcePasswordChange) {
     // Allow routes related to changing password or logging out
     const allowedPaths = ['/api/auth/change-password', '/api/auth/logout', '/api/auth/me'];
-    if (!allowedPaths.some(p => req.originalUrl.startsWith(p))) {
-      return sendError(res, 'You must change your temporary password before accessing CloudVault features.', 403, {
-        forcePasswordChange: true
-      });
+    if (!allowedPaths.some((p) => req.originalUrl.split('?')[0] === p)) {
+      return sendError(
+        res,
+        'You must change your temporary password before accessing CloudVault features.',
+        403,
+        {
+          forcePasswordChange: true,
+        }
+      );
     }
   }
   next();
@@ -62,5 +67,5 @@ const checkForcePasswordChange = (req, res, next) => {
 module.exports = {
   authenticateUser,
   requireAdmin,
-  checkForcePasswordChange
+  checkForcePasswordChange,
 };

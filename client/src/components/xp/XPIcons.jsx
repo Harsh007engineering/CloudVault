@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * Windows XP Classic Style SVG Icons

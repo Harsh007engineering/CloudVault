@@ -1,5 +1,4 @@
-import React from 'react';
-import { ShieldAlert, Trash2, LogOut, X, CheckCircle2 } from 'lucide-react';
+import { ShieldAlert,  LogOut,  CheckCircle2 } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
 
 export default function LabHygieneModal({ isOpen, onClose, onConfirmLogout }) {

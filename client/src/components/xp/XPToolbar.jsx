@@ -1,17 +1,16 @@
-import React from 'react';
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  ArrowUp, 
-  Search, 
-  Upload, 
-  Trash2, 
-  RefreshCw, 
-  LayoutGrid, 
-  List, 
-  ShieldCheck 
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Search,
+  Upload,
+  Trash2,
+  RefreshCw,
+  LayoutGrid,
+  List,
+  ShieldCheck
 } from 'lucide-react';
-import { XPFolderIcon } from './XPIcons';
+
 
 export default function XPToolbar({
   onBack,

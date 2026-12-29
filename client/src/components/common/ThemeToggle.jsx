@@ -1,5 +1,4 @@
-import React from 'react';
-import { Sun, Moon, LayoutGrid } from 'lucide-react';
+import { Sun, Moon,  } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
 
 export default function ThemeToggle({ className = '', compact = false }) {
@@ -10,8 +9,8 @@ export default function ThemeToggle({ className = '', compact = false }) {
       className={`inline-flex items-center p-1 rounded-full text-xs font-medium shadow-sm transition-all select-none ${
         isXP
           ? 'bg-[#ece9d8] border-2 border-t-[#ffffff] border-l-[#ffffff] border-r-[#7f9db9] border-b-[#7f9db9] rounded-md text-slate-800'
-          : isDark 
-            ? 'bg-slate-900/90 border border-slate-800 text-slate-300' 
+          : isDark
+            ? 'bg-slate-900/90 border border-slate-800 text-slate-300'
             : 'bg-slate-200/90 border border-slate-300/90 text-slate-700'
       } ${className}`}
       role="group"

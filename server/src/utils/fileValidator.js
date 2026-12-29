@@ -3,6 +3,10 @@ const config = require('../config/env');
 
 // Supported extensions and their expected MIME types
 const SUPPORTED_TYPES = {
+  '.mp3': ['audio/mpeg'],
+  '.mp4': ['video/mp4'],
+  '.csv': ['text/csv', 'text/plain', 'application/vnd.ms-excel'],
+  '.svg': ['text/plain', 'image/svg+xml'],
   '.pdf': ['application/pdf'],
   '.doc': ['application/msword'],
   '.docx': ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
@@ -30,67 +34,33 @@ const SUPPORTED_TYPES = {
   '.json': ['text/plain', 'application/json', 'application/octet-stream'],
   '.sql': ['text/plain', 'application/sql', 'application/octet-stream'],
   '.sh': ['text/plain', 'application/x-sh', 'application/octet-stream'],
-  '.md': ['text/plain', 'text/markdown', 'application/octet-stream']
+  '.md': ['text/plain', 'text/markdown', 'application/octet-stream'],
 };
 
-/**
- * Sanitizes user-provided filenames to prevent path traversal and shell injection
- */
-const sanitizeFilename = (filename) => {
-  if (!filename) return 'unnamed_file';
-  // Strip null bytes and directory traversal indicators
-  let clean = filename.replace(/\0/g, '').replace(/[/\\?%*:|"<>]/g, '_').trim();
-  // Strip leading dots
-  clean = clean.replace(/^\.+/, '');
-  if (clean.length === 0) clean = 'file';
-  // Limit length
-  if (clean.length > 200) {
-    const ext = path.extname(clean);
-    clean = clean.substring(0, 190) + ext;
-  }
-  return clean;
-};
-
-/**
- * Validates file extension and MIME type against allowed university formats
- */
-const validateFileType = (filename, mimeType) => {
+const { problem } = require('../middleware/errorHandler');
+function validate(filename, type, size) {
   const ext = path.extname(filename).toLowerCase();
-
-  if (!SUPPORTED_TYPES[ext]) {
-    return {
-      isValid: false,
-      error: `File type "${ext || 'unknown'}" is not supported. Allowed formats: PDF, DOC, DOCX, TXT, PPT, PPTX, XLS, XLSX, JPG, PNG, ZIP.`
-    };
-  }
-
-  // Check MIME compatibility (allow generic application/octet-stream if extension matches)
-  const allowedMimes = SUPPORTED_TYPES[ext];
-  if (mimeType && mimeType !== 'application/octet-stream' && !allowedMimes.includes(mimeType)) {
-    // If browser supplied different mime, double-check extension
-    console.warn(`[FileValidator] Warning: MIME ${mimeType} differs from expected ${allowedMimes[0]} for ${ext}`);
-  }
-
-  return { isValid: true, ext };
-};
-
-/**
- * Validates individual file size against 25 MiB limit
- */
-const validateFileSize = (sizeBytes) => {
-  if (sizeBytes > config.maxFileSize) {
-    const maxMb = Math.round(config.maxFileSize / (1024 * 1024));
-    return {
-      isValid: false,
-      error: `File exceeds the maximum individual file size limit of ${maxMb} MiB.`
-    };
-  }
-  return { isValid: true };
-};
-
-module.exports = {
-  SUPPORTED_TYPES,
-  sanitizeFilename,
-  validateFileType,
-  validateFileSize
-};
+  const allowed = SUPPORTED_TYPES[ext];
+  if (
+    !allowed ||
+    typeof type !== 'string' ||
+    (type && type !== 'application/octet-stream' && !allowed.includes(type))
+  )
+    throw problem(400, 'Unsupported extension or mismatched media type.');
+  if (!Number.isSafeInteger(size) || size < 1 || size > config.maxFileSize)
+    throw problem(400, 'Choose a non-empty file up to ' + config.maxFileSize / 1048576 + ' MiB.');
+  return { ext, mimeType: allowed[0] };
+}
+function validBytes(filename, b) {
+  const ext = path.extname(filename).toLowerCase();
+  const hex = b.toString('hex');
+  if (['.docx', '.xlsx', '.pptx', '.zip'].includes(ext)) return /^504b(0304|0506|0708)/.test(hex);
+  if (['.doc', '.ppt', '.xls'].includes(ext)) return hex.startsWith('d0cf11e0a1b11ae1');
+  if (ext === '.pdf') return hex.startsWith('255044462d');
+  if (ext === '.png') return hex.startsWith('89504e470d0a1a0a');
+  if (['.jpg', '.jpeg'].includes(ext)) return hex.startsWith('ffd8ff');
+  if (ext === '.mp4') return b.subarray(4, 8).toString() === 'ftyp';
+  if (ext === '.mp3') return /^(494433|ff[ef])/.test(hex);
+  return b.length > 0 && !b.includes(0) && !hex.startsWith('4d5a');
+}
+module.exports = { SUPPORTED_TYPES, validate, validBytes };

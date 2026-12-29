@@ -1,69 +1,47 @@
-const fs = require('fs');
-const path = require('path');
-const IStorageProvider = require('./IStorageProvider');
-
-class LocalStorageProvider extends IStorageProvider {
-  constructor(baseDir) {
-    super();
-    this.baseDir = baseDir || path.resolve(__dirname, '../../../uploads');
-    if (!fs.existsSync(this.baseDir)) {
-      fs.mkdirSync(this.baseDir, { recursive: true });
-    }
+const fs = require('node:fs');
+const path = require('node:path');
+const { pipeline } = require('node:stream/promises');
+class Local {
+  constructor(dir) {
+    this.dir = path.resolve(dir);
+    fs.mkdirSync(this.dir, { recursive: true });
   }
-
-  _resolvePath(storageKey) {
-    // Prevent directory traversal attacks
-    const safeKey = storageKey.replace(/\\/g, '/');
-    const fullPath = path.resolve(this.baseDir, safeKey);
-    if (!fullPath.startsWith(this.baseDir)) {
-      throw new Error('Invalid storage path');
-    }
-    return fullPath;
+  resolve(key) {
+    if (!/^users\/[a-f\d]{24}\/[a-f\d-]+\.[a-z0-9]+$/i.test(key)) throw Error('Invalid storage path');
+    return path.join(this.dir, key);
   }
-
-  async upload(fileData, storageKey, mimeType) {
-    const fullPath = this._resolvePath(storageKey);
-    const parentDir = path.dirname(fullPath);
-
-    if (!fs.existsSync(parentDir)) {
-      fs.mkdirSync(parentDir, { recursive: true });
-    }
-
-    if (Buffer.isBuffer(fileData)) {
-      await fs.promises.writeFile(fullPath, fileData);
-    } else {
-      // Pipe stream to file
-      await new Promise((resolve, reject) => {
-        const writeStream = fs.createWriteStream(fullPath);
-        fileData.pipe(writeStream);
-        writeStream.on('finish', resolve);
-        writeStream.on('error', reject);
-      });
-    }
-
-    return { key: storageKey };
+  async ready() {
+    await fs.promises.access(this.dir, fs.constants.W_OK);
+    return true;
   }
-
-  async downloadStream(storageKey) {
-    const fullPath = this._resolvePath(storageKey);
-    if (!fs.existsSync(fullPath)) {
-      throw new Error('File not found in storage');
-    }
-    return fs.createReadStream(fullPath);
+  async put(key, body) {
+    const file = this.resolve(key);
+    await fs.promises.mkdir(path.dirname(file), { recursive: true });
+    await pipeline(body, fs.createWriteStream(file, { flags: 'wx' }));
   }
-
-  async delete(storageKey) {
+  async head(key, type) {
+    return { ContentLength: (await fs.promises.stat(this.resolve(key))).size, ContentType: type };
+  }
+  async sample(key) {
+    const fd = await fs.promises.open(this.resolve(key));
     try {
-      const fullPath = this._resolvePath(storageKey);
-      if (fs.existsSync(fullPath)) {
-        await fs.promises.unlink(fullPath);
-      }
-      return true;
-    } catch (err) {
-      console.error(`[LocalStorageProvider] Failed to delete file ${storageKey}:`, err);
-      return false;
+      const b = Buffer.alloc(512);
+      return b.subarray(0, (await fd.read(b)).bytesRead);
+    } finally {
+      await fd.close();
     }
+  }
+  async promote(key, dest) {
+    await fs.promises.rename(this.resolve(key), this.resolve(dest));
+  }
+  async delete(key) {
+    await fs.promises.rm(this.resolve(key), { force: true });
+    return true;
+  }
+  async downloadStream(key, range) {
+    const p = this.resolve(key);
+    await fs.promises.access(p);
+    return fs.createReadStream(p, range ? { start: 0, end: 1048575 } : {});
   }
 }
-
-module.exports = LocalStorageProvider;
+module.exports = Local;

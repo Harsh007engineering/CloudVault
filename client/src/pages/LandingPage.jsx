@@ -1,23 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Cloud, 
-  Shield, 
-  Database, 
-  Lock, 
-  ArrowRight, 
-  CheckCircle2, 
-  Zap, 
-  KeyRound, 
-  Server, 
+import {
+  Cloud,
+  Shield,
+  Database,
+  Lock,
+  ArrowRight,
+  CheckCircle2,
+  Zap,
+  KeyRound,
+
   Eye,
   FileText,
   FileCode,
-  Image as ImageIcon,
-  FolderArchive,
+
+
   Star,
   Download,
-  Trash2,
+
   ExternalLink,
   Search,
   Check,
@@ -25,8 +25,8 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
-  Cpu,
-  Layers,
+
+
   Sparkles
 } from 'lucide-react';
 import api from '../services/api';
@@ -106,7 +106,7 @@ export default function LandingPage() {
   };
 
   const filteredDemoFiles = demoFilesList.filter(f => {
-    const matchesFilter = 
+    const matchesFilter =
       demoFilter === 'all' ? true :
       demoFilter === 'starred' ? f.starred :
       demoFilter === f.category;
@@ -746,8 +746,8 @@ export default function LandingPage() {
       {/* 1. Shared Lab Computer Safety Notice with Dismiss Cross Option */}
       {!bannerDismissed && (
         <div className={`relative z-50 px-4 py-2 text-xs font-medium flex items-center justify-between border-b backdrop-blur-md transition-all ${
-          isDark 
-            ? 'bg-amber-950/40 border-amber-900/60 text-amber-200' 
+          isDark
+            ? 'bg-amber-950/40 border-amber-900/60 text-amber-200'
             : 'bg-amber-500/10 border-amber-200/80 text-amber-900'
         }`}>
           <div className="flex-1 flex items-center justify-center gap-2 text-center">
@@ -760,8 +760,8 @@ export default function LandingPage() {
             type="button"
             onClick={() => setBannerDismissed(true)}
             className={`p-1 rounded-md transition-colors shrink-0 ml-2 ${
-              isDark 
-                ? 'text-amber-300 hover:text-white hover:bg-amber-500/20' 
+              isDark
+                ? 'text-amber-300 hover:text-white hover:bg-amber-500/20'
                 : 'text-amber-700 hover:text-amber-950 hover:bg-amber-500/20'
             }`}
             title="Dismiss notice"
@@ -774,8 +774,8 @@ export default function LandingPage() {
 
       {/* 2. Glassmorphic Floating Navigation Bar */}
       <header className={`sticky top-0 z-40 backdrop-blur-2xl border-b transition-colors shadow-sm ${
-        isDark 
-          ? 'bg-slate-950/75 border-slate-800/80 text-white' 
+        isDark
+          ? 'bg-slate-950/75 border-slate-800/80 text-white'
           : 'bg-white/85 border-slate-200/80 text-slate-900'
       }`}>
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
@@ -790,8 +790,8 @@ export default function LandingPage() {
                   CloudVault
                 </span>
                 <span className={`hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold border backdrop-blur-sm ${
-                  isDark 
-                    ? 'bg-brand-950/60 text-brand-400 border-brand-900/60' 
+                  isDark
+                    ? 'bg-brand-950/60 text-brand-400 border-brand-900/60'
                     : 'bg-brand-50 text-brand-600 border-brand-200'
                 }`}>
                   Campus Edition
@@ -836,8 +836,8 @@ export default function LandingPage() {
                 <Link
                   to="/login"
                   className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors backdrop-blur-sm ${
-                    isDark 
-                      ? 'text-slate-300 hover:text-white hover:bg-slate-900/80' 
+                    isDark
+                      ? 'text-slate-300 hover:text-white hover:bg-slate-900/80'
                       : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/80'
                   }`}
                 >
@@ -863,8 +863,8 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-6">
           {/* Badge */}
           <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full backdrop-blur-md border text-xs font-medium shadow-sm ${
-            isDark 
-              ? 'bg-slate-900/70 border-slate-800/80 text-slate-300' 
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 text-slate-300'
               : 'bg-white/80 border-slate-200/90 text-slate-700'
           }`}>
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -900,8 +900,8 @@ export default function LandingPage() {
             <Link
               to="/login"
               className={`w-full sm:w-auto px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl backdrop-blur-md border font-semibold transition-all shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm ${
-                isDark 
-                  ? 'bg-slate-900/80 border-slate-800 text-slate-200 hover:bg-slate-800 hover:text-white' 
+                isDark
+                  ? 'bg-slate-900/80 border-slate-800 text-slate-200 hover:bg-slate-800 hover:text-white'
                   : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50 hover:text-slate-950'
               }`}
             >
@@ -912,32 +912,32 @@ export default function LandingPage() {
           {/* Value Prop Badges */}
           <div className="pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs">
             <div className={`flex items-center gap-1.5 backdrop-blur-sm px-2.5 py-1 rounded-full border ${
-              isDark 
-                ? 'bg-slate-900/40 border-slate-800/60 text-slate-300' 
+              isDark
+                ? 'bg-slate-900/40 border-slate-800/60 text-slate-300'
                 : 'bg-white/80 border-slate-200/80 text-slate-700 shadow-sm'
             }`}>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span>Username &amp; Password only</span>
             </div>
             <div className={`flex items-center gap-1.5 backdrop-blur-sm px-2.5 py-1 rounded-full border ${
-              isDark 
-                ? 'bg-slate-900/40 border-slate-800/60 text-slate-300' 
+              isDark
+                ? 'bg-slate-900/40 border-slate-800/60 text-slate-300'
                 : 'bg-white/80 border-slate-200/80 text-slate-700 shadow-sm'
             }`}>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span>5 Recovery Codes included</span>
             </div>
             <div className={`flex items-center gap-1.5 backdrop-blur-sm px-2.5 py-1 rounded-full border ${
-              isDark 
-                ? 'bg-slate-900/40 border-slate-800/60 text-slate-300' 
+              isDark
+                ? 'bg-slate-900/40 border-slate-800/60 text-slate-300'
                 : 'bg-white/80 border-slate-200/80 text-slate-700 shadow-sm'
             }`}>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span>500 MiB free quota</span>
             </div>
             <div className={`flex items-center gap-1.5 backdrop-blur-sm px-2.5 py-1 rounded-full border ${
-              isDark 
-                ? 'bg-slate-900/40 border-slate-800/60 text-slate-300' 
+              isDark
+                ? 'bg-slate-900/40 border-slate-800/60 text-slate-300'
                 : 'bg-white/80 border-slate-200/80 text-slate-700 shadow-sm'
             }`}>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -967,14 +967,14 @@ export default function LandingPage() {
 
           {/* Interactive Frosted Glass Vault Card */}
           <div className={`backdrop-blur-2xl rounded-2xl border shadow-2xl overflow-hidden ${
-            isDark 
-              ? 'bg-slate-900/60 border-slate-800/80 shadow-black/60' 
+            isDark
+              ? 'bg-slate-900/60 border-slate-800/80 shadow-black/60'
               : 'bg-white/90 border-slate-200/90 shadow-slate-200/70'
           }`}>
             {/* Window Header */}
             <div className={`px-3 sm:px-4 py-2.5 sm:py-3 backdrop-blur-md border-b flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 ${
-              isDark 
-                ? 'bg-slate-950/70 border-slate-800/70' 
+              isDark
+                ? 'bg-slate-950/70 border-slate-800/70'
                 : 'bg-slate-100/90 border-slate-200/80'
             }`}>
               <div className="flex items-center gap-2.5 sm:gap-3">
@@ -1007,8 +1007,8 @@ export default function LandingPage() {
 
             {/* Interactive Filter Toolbar */}
             <div className={`p-4 border-b backdrop-blur-sm flex flex-col sm:flex-row items-center justify-between gap-3 ${
-              isDark 
-                ? 'bg-slate-900/40 border-slate-800/60' 
+              isDark
+                ? 'bg-slate-900/40 border-slate-800/60'
                 : 'bg-white/80 border-slate-200/70'
             }`}>
               {/* Category Pills */}
@@ -1045,8 +1045,8 @@ export default function LandingPage() {
                   value={demoSearch}
                   onChange={(e) => setDemoSearch(e.target.value)}
                   className={`w-full pl-8 pr-3 py-1.5 rounded-lg border text-xs placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-500 backdrop-blur-sm ${
-                    isDark 
-                      ? 'bg-slate-950/70 border-slate-800/80 text-white' 
+                    isDark
+                      ? 'bg-slate-950/70 border-slate-800/80 text-white'
                       : 'bg-slate-50 border-slate-200 text-slate-900'
                   }`}
                 />
@@ -1063,7 +1063,7 @@ export default function LandingPage() {
                 filteredDemoFiles.map(file => {
                   const Icon = file.icon;
                   return (
-                    <div 
+                    <div
                       key={file.id}
                       className={`p-3 sm:p-3.5 sm:px-5 flex items-center justify-between gap-2.5 sm:gap-4 transition-colors ${
                         isDark ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50/80'
@@ -1078,8 +1078,8 @@ export default function LandingPage() {
                           <Star className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${file.starred ? 'text-amber-400 fill-amber-400' : ''}`} />
                         </button>
                         <div className={`p-1.5 sm:p-2 rounded-lg shrink-0 border ${
-                          isDark 
-                            ? 'bg-slate-800/70 text-slate-300 border-slate-700/50' 
+                          isDark
+                            ? 'bg-slate-800/70 text-slate-300 border-slate-700/50'
                             : 'bg-slate-100 text-slate-700 border-slate-200'
                         }`}>
                           <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1105,8 +1105,8 @@ export default function LandingPage() {
                         <button
                           type="button"
                           className={`p-1.5 rounded-lg text-slate-400 transition-colors ${
-                            isDark 
-                              ? 'hover:text-slate-200 hover:bg-slate-800/80' 
+                            isDark
+                              ? 'hover:text-slate-200 hover:bg-slate-800/80'
                               : 'hover:text-slate-800 hover:bg-slate-100'
                           }`}
                           title="In-Browser Preview"
@@ -1116,8 +1116,8 @@ export default function LandingPage() {
                         <button
                           type="button"
                           className={`p-1.5 rounded-lg text-slate-400 hover:text-brand-600 transition-colors hidden xs:flex ${
-                            isDark 
-                              ? 'hover:bg-brand-950/40' 
+                            isDark
+                              ? 'hover:bg-brand-950/40'
                               : 'hover:bg-brand-50'
                           }`}
                           title="Download to PC"
@@ -1133,8 +1133,8 @@ export default function LandingPage() {
 
             {/* Storage Distribution Bar Footer */}
             <div className={`p-4 backdrop-blur-md border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-xs ${
-              isDark 
-                ? 'bg-slate-950/70 border-slate-800/70 text-slate-300' 
+              isDark
+                ? 'bg-slate-950/70 border-slate-800/70 text-slate-300'
                 : 'bg-slate-50/90 border-slate-200/80 text-slate-700'
             }`}>
               <div className="flex items-center gap-2">
@@ -1174,8 +1174,8 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* The Risky Traditional Way */}
             <div className={`p-6 sm:p-7 rounded-2xl backdrop-blur-xl border space-y-4 shadow-lg ${
-              isDark 
-                ? 'bg-rose-950/25 border-rose-900/50 shadow-rose-950/20 text-slate-300' 
+              isDark
+                ? 'bg-rose-950/25 border-rose-900/50 shadow-rose-950/20 text-slate-300'
                 : 'bg-rose-50/90 border-rose-200 text-slate-700 shadow-rose-100'
             }`}>
               <div className="flex items-center justify-between">
@@ -1217,8 +1217,8 @@ export default function LandingPage() {
 
             {/* The CloudVault Way */}
             <div className={`p-6 sm:p-7 rounded-2xl backdrop-blur-xl border space-y-4 shadow-lg ${
-              isDark 
-                ? 'bg-emerald-950/25 border-emerald-900/50 shadow-emerald-950/20 text-slate-300' 
+              isDark
+                ? 'bg-emerald-950/25 border-emerald-900/50 shadow-emerald-950/20 text-slate-300'
                 : 'bg-emerald-50/90 border-emerald-200 text-slate-700 shadow-emerald-100'
             }`}>
               <div className="flex items-center justify-between">
@@ -1278,8 +1278,8 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Pillar 1 */}
             <div className={`p-5 rounded-2xl backdrop-blur-xl border shadow-md hover:-translate-y-1 hover:border-brand-500/40 transition-all duration-300 space-y-3 ${
-              isDark 
-                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/40 text-slate-300' 
+              isDark
+                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/40 text-slate-300'
                 : 'bg-white/80 border-slate-200/90 shadow-slate-200/50 text-slate-600'
             }`}>
               <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center border border-brand-200/50 dark:border-brand-800/50">
@@ -1295,8 +1295,8 @@ export default function LandingPage() {
 
             {/* Pillar 2 */}
             <div className={`p-5 rounded-2xl backdrop-blur-xl border shadow-md hover:-translate-y-1 hover:border-purple-500/40 transition-all duration-300 space-y-3 ${
-              isDark 
-                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/40 text-slate-300' 
+              isDark
+                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/40 text-slate-300'
                 : 'bg-white/80 border-slate-200/90 shadow-slate-200/50 text-slate-600'
             }`}>
               <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-200/50 dark:border-purple-800/50">
@@ -1312,8 +1312,8 @@ export default function LandingPage() {
 
             {/* Pillar 3 */}
             <div className={`p-5 rounded-2xl backdrop-blur-xl border shadow-md hover:-translate-y-1 hover:border-cyan-500/40 transition-all duration-300 space-y-3 ${
-              isDark 
-                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/40 text-slate-300' 
+              isDark
+                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/40 text-slate-300'
                 : 'bg-white/80 border-slate-200/90 shadow-slate-200/50 text-slate-600'
             }`}>
               <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center border border-cyan-200/50 dark:border-cyan-800/50">
@@ -1329,8 +1329,8 @@ export default function LandingPage() {
 
             {/* Pillar 4 */}
             <div className={`p-5 rounded-2xl backdrop-blur-xl border shadow-md hover:-translate-y-1 hover:border-amber-500/40 transition-all duration-300 space-y-3 ${
-              isDark 
-                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/40 text-slate-300' 
+              isDark
+                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/40 text-slate-300'
                 : 'bg-white/80 border-slate-200/90 shadow-slate-200/50 text-slate-600'
             }`}>
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-200/50 dark:border-amber-800/50">
@@ -1363,8 +1363,8 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className={`p-6 rounded-2xl backdrop-blur-xl border space-y-3 relative shadow-md ${
-              isDark 
-                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/30' 
+              isDark
+                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/30'
                 : 'bg-white/85 border-slate-200/90 shadow-slate-200/40'
             }`}>
               <div className="w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-brand-500/30">
@@ -1379,8 +1379,8 @@ export default function LandingPage() {
             </div>
 
             <div className={`p-6 rounded-2xl backdrop-blur-xl border space-y-3 relative shadow-md ${
-              isDark 
-                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/30' 
+              isDark
+                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/30'
                 : 'bg-white/85 border-slate-200/90 shadow-slate-200/40'
             }`}>
               <div className="w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-brand-500/30">
@@ -1395,8 +1395,8 @@ export default function LandingPage() {
             </div>
 
             <div className={`p-6 rounded-2xl backdrop-blur-xl border space-y-3 relative shadow-md ${
-              isDark 
-                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/30' 
+              isDark
+                ? 'bg-slate-900/60 border-slate-800/80 shadow-black/30'
                 : 'bg-white/85 border-slate-200/90 shadow-slate-200/40'
             }`}>
               <div className="w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-brand-500/30">
@@ -1431,19 +1431,19 @@ export default function LandingPage() {
             {faqs.map((faq, idx) => {
               const isExpanded = expandedFaq === idx;
               return (
-                <div 
+                <div
                   key={idx}
                   className={`rounded-xl border backdrop-blur-xl overflow-hidden shadow-sm transition-colors ${
-                    isDark 
-                      ? 'bg-slate-900/50 border-slate-800/80' 
+                    isDark
+                      ? 'bg-slate-900/50 border-slate-800/80'
                       : 'bg-white/85 border-slate-200/90 shadow-slate-100'
                   }`}
                 >
                   <button
                     onClick={() => setExpandedFaq(isExpanded ? null : idx)}
                     className={`w-full p-4 text-left font-semibold text-sm flex items-center justify-between gap-4 transition-colors ${
-                      isDark 
-                        ? 'text-white hover:bg-slate-800/60' 
+                      isDark
+                        ? 'text-white hover:bg-slate-800/60'
                         : 'text-slate-900 hover:bg-slate-50'
                     }`}
                   >
@@ -1456,8 +1456,8 @@ export default function LandingPage() {
                   </button>
                   {isExpanded && (
                     <div className={`p-4 pt-1 text-xs sm:text-sm leading-relaxed border-t ${
-                      isDark 
-                        ? 'text-slate-300 border-slate-800/60' 
+                      isDark
+                        ? 'text-slate-300 border-slate-800/60'
                         : 'text-slate-600 border-slate-100'
                     }`}>
                       {faq.a}
@@ -1473,8 +1473,8 @@ export default function LandingPage() {
       {/* 9. Live System Health Bar */}
       {health && (
         <div className={`relative z-10 backdrop-blur-md border-b py-3 px-4 text-center ${
-          isDark 
-            ? 'bg-slate-950/60 border-slate-800/60 text-slate-400' 
+          isDark
+            ? 'bg-slate-950/60 border-slate-800/60 text-slate-400'
             : 'bg-white/80 border-slate-200/70 text-slate-600'
         }`}>
           <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs">
@@ -1494,8 +1494,8 @@ export default function LandingPage() {
 
       {/* 10. Glassmorphic Footer */}
       <footer className={`relative z-10 py-8 backdrop-blur-2xl text-xs border-t ${
-        isDark 
-          ? 'bg-slate-950/70 border-slate-800/60 text-slate-400' 
+        isDark
+          ? 'bg-slate-950/70 border-slate-800/60 text-slate-400'
           : 'bg-white/85 border-slate-200/80 text-slate-600 shadow-sm'
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">

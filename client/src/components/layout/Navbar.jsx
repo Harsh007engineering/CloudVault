@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Cloud, LogOut, Settings, ShieldCheck, HardDrive, User as UserIcon, Menu } from 'lucide-react';
+import { Cloud, LogOut, Settings, ShieldCheck, HardDrive,  Menu } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/useTheme';
 import { formatBytes } from '../../utils/formatters';
@@ -20,8 +20,8 @@ export default function Navbar({ onToggleMobileSidebar }) {
     navigate('/login');
   };
 
-  const percentUsed = user?.storageLimit 
-    ? Math.min(100, Math.round((user.storageUsed / user.storageLimit) * 100)) 
+  const percentUsed = user?.storageLimit
+    ? Math.min(100, Math.round((user.storageUsed / user.storageLimit) * 100))
     : 0;
 
   // Windows XP Navigation Bar
@@ -141,8 +141,8 @@ export default function Navbar({ onToggleMobileSidebar }) {
       />
 
       <nav className={`sticky top-0 z-30 backdrop-blur-2xl border-b transition-colors shadow-sm ${
-        isDark 
-          ? 'bg-slate-950/80 border-slate-800/80 text-white' 
+        isDark
+          ? 'bg-slate-950/80 border-slate-800/80 text-white'
           : 'bg-white/85 border-slate-200/90 text-slate-900 shadow-slate-100'
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -153,8 +153,8 @@ export default function Navbar({ onToggleMobileSidebar }) {
                 <button
                   onClick={onToggleMobileSidebar}
                   className={`lg:hidden p-2 rounded-xl border transition-colors ${
-                    isDark 
-                      ? 'border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800' 
+                    isDark
+                      ? 'border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800'
                       : 'border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                   aria-label="Toggle navigation menu"
@@ -175,8 +175,8 @@ export default function Navbar({ onToggleMobileSidebar }) {
                     Cloud<span className="text-brand-500">Vault</span>
                   </span>
                   <span className={`hidden sm:inline-block ml-2 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
-                    isDark 
-                      ? 'bg-slate-800/90 text-slate-400 border-slate-700/60' 
+                    isDark
+                      ? 'bg-slate-800/90 text-slate-400 border-slate-700/60'
                       : 'bg-slate-100 text-slate-600 border-slate-200 shadow-sm'
                   }`}>
                     Student Cloud
@@ -191,8 +191,8 @@ export default function Navbar({ onToggleMobileSidebar }) {
               <Link
                 to="/security"
                 className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold backdrop-blur-sm transition-all group ${
-                  isDark 
-                    ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300 hover:bg-emerald-900/40' 
+                  isDark
+                    ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300 hover:bg-emerald-900/40'
                     : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100 shadow-sm'
                 }`}
                 title="Lab PC Safe Mode Active: Session stored in HTTP-only cookies, browser cache disabled"
@@ -205,8 +205,8 @@ export default function Navbar({ onToggleMobileSidebar }) {
 
               {/* Storage quick status pill */}
               <div className={`hidden lg:flex items-center gap-2 px-3 py-1.5 border rounded-xl text-xs backdrop-blur-sm transition-colors ${
-                isDark 
-                  ? 'bg-slate-900/60 border-slate-700/60 text-slate-300' 
+                isDark
+                  ? 'bg-slate-900/60 border-slate-700/60 text-slate-300'
                   : 'bg-slate-100/90 border-slate-200 text-slate-800 shadow-sm'
               }`}>
                 <HardDrive className={`w-3.5 h-3.5 ${isDark ? 'text-brand-400' : 'text-brand-600'}`} />
@@ -246,12 +246,12 @@ export default function Navbar({ onToggleMobileSidebar }) {
               <Link
                 to="/settings"
                 className={`p-1.5 sm:p-2 rounded-xl border transition-colors ${
-                  location.pathname === '/settings' 
-                    ? isDark 
-                      ? 'bg-slate-800 text-brand-400 border-slate-700' 
+                  location.pathname === '/settings'
+                    ? isDark
+                      ? 'bg-slate-800 text-brand-400 border-slate-700'
                       : 'bg-slate-100 text-brand-600 border-slate-300'
-                    : isDark 
-                      ? 'text-slate-300 hover:text-white hover:bg-slate-850 border-transparent hover:border-slate-800' 
+                    : isDark
+                      ? 'text-slate-300 hover:text-white hover:bg-slate-850 border-transparent hover:border-slate-800'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-transparent hover:border-slate-200'
                 }`}
                 title="Account & Security Settings"
@@ -267,8 +267,8 @@ export default function Navbar({ onToggleMobileSidebar }) {
                 isDark ? 'sm:border-slate-800' : 'sm:border-slate-200'
               }`}>
                 <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border flex items-center justify-center text-[11px] sm:text-xs font-bold uppercase shadow-sm ${
-                  isDark 
-                    ? 'bg-brand-900/40 border-brand-500/30 text-brand-300' 
+                  isDark
+                    ? 'bg-brand-900/40 border-brand-500/30 text-brand-300'
                     : 'bg-brand-50 border-brand-200 text-brand-700'
                 }`}>
                   {user?.username ? user.username.substring(0, 2) : 'U'}
@@ -291,8 +291,8 @@ export default function Navbar({ onToggleMobileSidebar }) {
               <button
                 onClick={() => setShowHygieneModal(true)}
                 className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border transition-all shadow-sm group ${
-                  isDark 
-                    ? 'text-rose-400 hover:text-white bg-rose-950/40 hover:bg-rose-600 border-rose-900/50' 
+                  isDark
+                    ? 'text-rose-400 hover:text-white bg-rose-950/40 hover:bg-rose-600 border-rose-900/50'
                     : 'text-rose-700 hover:text-white bg-rose-50 hover:bg-rose-600 border-rose-200'
                 }`}
                 title="Sign out securely"

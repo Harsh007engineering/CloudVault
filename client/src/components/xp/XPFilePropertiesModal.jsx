@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { formatBytes, formatDate, getFileTypeMeta } from '../../utils/formatters';
 import XPTitleBar from './XPTitleBar';
-import { 
-  XPDocumentIcon, 
-  XPPdfIcon, 
-  XPImageIcon, 
-  XPCodeIcon, 
-  XPArchiveIcon, 
-  XPFolderIcon 
+import {
+  XPDocumentIcon,
+  XPPdfIcon,
+  XPImageIcon,
+  XPCodeIcon,
+  XPArchiveIcon,
+
 } from './XPIcons';
 
 export default function XPFilePropertiesModal({
@@ -37,7 +37,7 @@ export default function XPFilePropertiesModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-      <div 
+      <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="xp-prop-title"

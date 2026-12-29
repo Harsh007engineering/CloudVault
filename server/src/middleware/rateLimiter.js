@@ -1,36 +1,34 @@
-const rateLimit = require('express-rate-limit');
-const { sendError } = require('../utils/response');
-
+const { createHmac } = require('node:crypto');
+const mongoose = require('mongoose');
 const config = require('../config/env');
-
-const createLimiter = (prodMaxRequests, windowMinutes, message) => {
-  const max = config.isProduction ? prodMaxRequests : 1000;
-
-  return rateLimit({
-    windowMs: windowMinutes * 60 * 1000,
-    max,
-    standardHeaders: true,
-    legacyHeaders: false,
-    skip: (req) => process.env.NODE_ENV === 'test' || req.headers['x-test-suite'] === 'cloudvault-test',
-    handler: (req, res) => {
-      return sendError(res, message, 429);
+const Counter = mongoose.model(
+  'Counter',
+  new mongoose.Schema({ _id: String, n: Number, expires: { type: Date, expires: 0 } })
+);
+function limit(group, max, minutes = 15) {
+  return async (req, res, next) => {
+    const window = minutes * 60000,
+      slot = Math.floor(Date.now() / window);
+    const id = createHmac('sha256', config.sessionSecret)
+      .update([group, req.ip, slot].join('/'))
+      .digest('hex');
+    const { n } = await Counter.findByIdAndUpdate(
+      id,
+      { $inc: { n: 1 }, $setOnInsert: { expires: new Date((slot + 1) * window) } },
+      { upsert: true, returnDocument: 'after' }
+    );
+    if (n > max) {
+      res.set('Retry-After', String(Math.ceil(((slot + 1) * window - Date.now()) / 1000)));
+      return res
+        .status(429)
+        .json({ success: false, message: 'Too many attempts. Please try again later.' });
     }
-  });
-};
-
-const authLimiter = createLimiter(
-  30,
-  15,
-  'Too many authentication attempts from this computer. Please try again after 15 minutes.'
-);
-
-const recoveryLimiter = createLimiter(
-  10,
-  15,
-  'Too many password recovery attempts. Please try again after 15 minutes.'
-);
-
+    next();
+  };
+}
 module.exports = {
-  authLimiter,
-  recoveryLimiter
+  authLimiter: limit('auth', 30),
+  recoveryLimiter: limit('recovery', 12),
+  uploadLimiter: limit('uploads', 120, 5),
+  shareLimiter: limit('shares', 60, 5),
 };

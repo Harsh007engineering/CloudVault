@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { Lock, ShieldAlert } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -153,8 +153,8 @@ export default function ForcePasswordModal({ isOpen }) {
               minLength={8}
               placeholder="Minimum 8 characters"
               className={`w-full px-3.5 py-2.5 text-sm rounded-xl focus:outline-none transition-all ${
-                isDark 
-                  ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50' 
+                isDark
+                  ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50'
                   : 'bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-300 text-slate-900 focus:ring-4 focus:ring-brand-500/15 shadow-sm'
               }`}
             />
@@ -174,8 +174,8 @@ export default function ForcePasswordModal({ isOpen }) {
               minLength={8}
               placeholder="Re-enter new password"
               className={`w-full px-3.5 py-2.5 text-sm rounded-xl focus:outline-none transition-all ${
-                isDark 
-                  ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50' 
+                isDark
+                  ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50'
                   : 'bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-300 text-slate-900 focus:ring-4 focus:ring-brand-500/15 shadow-sm'
               }`}
             />

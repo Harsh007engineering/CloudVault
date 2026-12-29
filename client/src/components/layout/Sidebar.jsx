@@ -1,23 +1,22 @@
-import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  Folder, 
-  Clock, 
-  Star, 
-  FileText, 
-  Image as ImageIcon, 
-  FileSpreadsheet, 
-  Presentation, 
-  FileCode, 
-  FileArchive, 
-  ShieldCheck, 
-  KeyRound, 
-  Settings, 
-  UploadCloud, 
-  Cloud, 
+import {
+  Folder,
+  Clock,
+  Star,
+  FileText,
+  Image as ImageIcon,
+  FileSpreadsheet,
+  Presentation,
+  FileCode,
+  FileArchive,
+  ShieldCheck,
+  KeyRound,
+  Settings,
+  UploadCloud,
+  Cloud,
   HardDrive,
   X,
-  ChevronRight
+
 } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
 import { useAuth } from '../../context/AuthContext';
@@ -59,15 +58,15 @@ export default function Sidebar({
 
   const systemNav = [
     { to: '/security', label: 'Security Center', icon: ShieldCheck, isRoute: true },
-    { 
-      label: 'Recovery Codes', 
-      icon: KeyRound, 
-      isAction: true, 
+    {
+      label: 'Recovery Codes',
+      icon: KeyRound,
+      isAction: true,
       onClick: () => {
         if (onOpenRecoveryCodes) {
           onOpenRecoveryCodes();
         }
-      } 
+      }
     },
     { to: '/settings', label: 'Settings', icon: Settings, isRoute: true }
   ];
@@ -98,8 +97,8 @@ export default function Sidebar({
             <button
               onClick={onClose}
               className={`p-1.5 rounded-xl border transition-colors ${
-                isDark 
-                  ? 'border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800' 
+                isDark
+                  ? 'border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800'
                   : 'border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-100'
               }`}
               aria-label="Close sidebar"

@@ -1,30 +1,30 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import  { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  UploadCloud, 
-  Search, 
-  ArrowUpDown, 
-  Download, 
-  Edit3, 
-  Trash2, 
-  FileText, 
-  HardDrive, 
-  RefreshCw, 
-  LayoutGrid, 
-  List as ListIcon, 
-  FolderPlus, 
-  AlertCircle,
+import {
+  UploadCloud,
+  Search,
+  ArrowUpDown,
+  Download,
+  Edit3,
+  Trash2,
+
+
+  RefreshCw,
+  LayoutGrid,
+  List as ListIcon,
+
+
   Star,
   Eye,
   CheckSquare,
   Square,
-  Sparkles,
-  Command,
+
+
   X,
   MoreVertical,
   Info,
   FileCode,
-  Folder
+
 } from 'lucide-react';
 import api, { getFileDownloadUrl } from '../services/api';
 import Navbar from '../components/layout/Navbar';
@@ -54,13 +54,13 @@ import XPStatusBar from '../components/xp/XPStatusBar';
 import XPContextMenu from '../components/xp/XPContextMenu';
 import XPFilePropertiesModal from '../components/xp/XPFilePropertiesModal';
 import XPAboutModal from '../components/xp/XPAboutModal';
-import { 
-  XPFolderIcon, 
-  XPDocumentIcon, 
-  XPPdfIcon, 
-  XPImageIcon, 
-  XPCodeIcon, 
-  XPArchiveIcon 
+import {
+  XPFolderIcon,
+  XPDocumentIcon,
+  XPPdfIcon,
+  XPImageIcon,
+  XPCodeIcon,
+  XPArchiveIcon
 } from '../components/xp/XPIcons';
 import ThemeToggle from '../components/common/ThemeToggle';
 
@@ -110,7 +110,7 @@ export default function DashboardPage() {
   const [fileToRename, setFileToRename] = useState(null);
   const [fileToDelete, setFileToDelete] = useState(null);
   const [fileToPreview, setFileToPreview] = useState(null);
-  const [isBatchDeleting, setIsBatchDeleting] = useState(false);
+  const [, setIsBatchDeleting] = useState(false);
 
   const searchInputRef = useRef(null);
 
@@ -273,7 +273,9 @@ export default function DashboardPage() {
   };
 
   // Handle files dropped via GlobalDropzone
-  const handleFilesDropped = () => {
+  const [dropped,setDropped]=useState([])
+  const handleFilesDropped = (list) => {
+    setDropped(Array.from(list))
     setIsUploadOpen(true);
   };
 
@@ -371,9 +373,9 @@ export default function DashboardPage() {
       <div className="min-h-screen bg-[#004e98] p-2 sm:p-4 flex flex-col font-sans select-none">
         {/* Modals & Overlays */}
         <ForcePasswordModal isOpen={!!user?.forcePasswordChange} />
-        <FileUploadModal
+        <FileUploadModal dropped={dropped}
           isOpen={isUploadOpen}
-          onClose={() => setIsUploadOpen(false)}
+          onClose={() => {setIsUploadOpen(false);setDropped([])}}
           onUploadSuccess={fetchFiles}
         />
         <RenameModal
@@ -663,9 +665,9 @@ export default function DashboardPage() {
       <ForcePasswordModal isOpen={!!user?.forcePasswordChange} />
 
       {/* File Modals */}
-      <FileUploadModal
+      <FileUploadModal dropped={dropped}
         isOpen={isUploadOpen}
-        onClose={() => setIsUploadOpen(false)}
+        onClose={() => {setIsUploadOpen(false);setDropped([])}}
         onUploadSuccess={fetchFiles}
       />
 
@@ -730,8 +732,8 @@ export default function DashboardPage() {
                 {categoryHeader.title}
               </h1>
               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${
-                isDark 
-                  ? 'bg-brand-950/60 text-brand-300 border-brand-800/80' 
+                isDark
+                  ? 'bg-brand-950/60 text-brand-300 border-brand-800/80'
                   : 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
               }`}>
                 {categoryHeader.badge}
@@ -752,8 +754,8 @@ export default function DashboardPage() {
               onClick={() => fetchFiles(true)}
               disabled={isRefreshing}
               className={`p-2 sm:p-2.5 rounded-xl border transition-colors shadow-sm disabled:opacity-50 ${
-                isDark 
-                  ? 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800' 
+                isDark
+                  ? 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800'
                   : 'bg-white/90 border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50'
               }`}
               title="Refresh files"
@@ -831,8 +833,8 @@ export default function DashboardPage() {
                 placeholder="Search files..."
                 aria-label="Search files"
                 className={`w-full pl-9 pr-10 py-1.5 text-xs rounded-xl transition-all focus:outline-none ${
-                  isDark 
-                    ? 'bg-slate-900/90 border border-slate-800 text-white placeholder-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/50 shadow-sm' 
+                  isDark
+                    ? 'bg-slate-900/90 border border-slate-800 text-white placeholder-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/50 shadow-sm'
                     : 'bg-white/95 border border-slate-300/90 text-slate-900 placeholder-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 shadow-sm'
                 }`}
               />
@@ -868,8 +870,8 @@ export default function DashboardPage() {
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
                 className={`appearance-none rounded-xl px-2.5 sm:px-3 py-1.5 pr-7 sm:pr-8 text-xs font-medium focus:outline-none shadow-sm cursor-pointer border ${
-                  isDark 
-                    ? 'bg-slate-900/90 border-slate-800 text-slate-200 focus:ring-2 focus:ring-brand-500/50' 
+                  isDark
+                    ? 'bg-slate-900/90 border-slate-800 text-slate-200 focus:ring-2 focus:ring-brand-500/50'
                     : 'bg-white/95 border-slate-300/90 text-slate-800 focus:ring-4 focus:ring-brand-500/15'
                 }`}
               >
@@ -892,9 +894,9 @@ export default function DashboardPage() {
               <button
                 onClick={() => setViewMode('list')}
                 className={`p-1.5 rounded-lg transition-colors ${
-                  viewMode === 'list' 
-                    ? isDark 
-                      ? 'bg-slate-800 text-brand-400' 
+                  viewMode === 'list'
+                    ? isDark
+                      ? 'bg-slate-800 text-brand-400'
                       : 'bg-slate-100 text-brand-600 shadow-sm'
                     : 'text-slate-400 hover:text-slate-600'
                 }`}
@@ -905,9 +907,9 @@ export default function DashboardPage() {
               <button
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-lg transition-colors ${
-                  viewMode === 'grid' 
-                    ? isDark 
-                      ? 'bg-slate-800 text-brand-400' 
+                  viewMode === 'grid'
+                    ? isDark
+                      ? 'bg-slate-800 text-brand-400'
                       : 'bg-slate-100 text-brand-600 shadow-sm'
                     : 'text-slate-400 hover:text-slate-600'
                 }`}
@@ -942,13 +944,13 @@ export default function DashboardPage() {
           ) : filteredFiles.length === 0 ? (
             /* Premium Empty State */
             <div className={`border-2 border-dashed rounded-3xl p-14 text-center backdrop-blur-xl transition-all ${
-              isDark 
-                ? 'bg-slate-900/60 border-slate-800' 
+              isDark
+                ? 'bg-slate-900/60 border-slate-800'
                 : 'bg-white/85 border-slate-300/80 shadow-xl shadow-slate-200/40'
             }`}>
               <div className={`w-16 h-16 border rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm ${
-                isDark 
-                  ? 'bg-slate-800 border-slate-700/80 text-slate-500' 
+                isDark
+                  ? 'bg-slate-800 border-slate-700/80 text-slate-500'
                   : 'bg-slate-50 border-slate-200 text-slate-400'
               }`}>
                 {searchQuery ? (
@@ -997,8 +999,8 @@ export default function DashboardPage() {
           ) : viewMode === 'list' ? (
             /* Table / List View */
             <div className={`border rounded-3xl overflow-hidden backdrop-blur-xl transition-all ${
-              isDark 
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
                 : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/60 ring-1 ring-slate-900/5'
             }`}>
               <div className="overflow-x-auto">
@@ -1041,8 +1043,8 @@ export default function DashboardPage() {
                         <tr
                           key={file._id}
                           className={`transition-colors group ${
-                            isSelected 
-                              ? isDark ? 'bg-brand-950/30' : 'bg-brand-50/70' 
+                            isSelected
+                              ? isDark ? 'bg-brand-950/30' : 'bg-brand-50/70'
                               : isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50/80'
                           }`}
                         >
@@ -1162,8 +1164,8 @@ export default function DashboardPage() {
                                     className={`absolute right-0 ${
                                       isNearBottom ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
                                     } w-44 rounded-2xl shadow-xl z-30 border backdrop-blur-xl py-1.5 text-left text-xs ${
-                                      isDark 
-                                        ? 'bg-slate-900/95 border-slate-700/80 text-slate-200 shadow-black/60' 
+                                      isDark
+                                        ? 'bg-slate-900/95 border-slate-700/80 text-slate-200 shadow-black/60'
                                         : 'bg-white/95 border-slate-200/90 text-slate-700 shadow-slate-200/70'
                                     }`}
                                   >
@@ -1266,8 +1268,8 @@ export default function DashboardPage() {
                   <div
                     key={file._id}
                     className={`rounded-3xl p-4 backdrop-blur-xl transition-all flex flex-col justify-between group border relative ${
-                      isSelected 
-                        ? 'border-brand-500 ring-2 ring-brand-500/20' 
+                      isSelected
+                        ? 'border-brand-500 ring-2 ring-brand-500/20'
                         : isDark
                           ? 'bg-slate-900/70 border-slate-800/80 shadow-md hover:shadow-xl hover:border-slate-700 ring-1 ring-white/5'
                           : 'bg-white/90 border-slate-200/90 shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-0.5 ring-1 ring-slate-900/5'
@@ -1368,8 +1370,8 @@ export default function DashboardPage() {
                             <div
                               onClick={(e) => e.stopPropagation()}
                               className={`absolute right-0 bottom-full mb-1 w-44 rounded-2xl shadow-xl z-30 border backdrop-blur-xl py-1.5 text-left text-xs ${
-                                isDark 
-                                  ? 'bg-slate-900/95 border-slate-700/80 text-slate-200 shadow-black/60' 
+                                isDark
+                                  ? 'bg-slate-900/95 border-slate-700/80 text-slate-200 shadow-black/60'
                                   : 'bg-white/95 border-slate-200/90 text-slate-700 shadow-slate-200/70'
                               }`}
                             >

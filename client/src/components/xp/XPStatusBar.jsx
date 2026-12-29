@@ -1,4 +1,3 @@
-import React from 'react';
 import { formatBytes } from '../../utils/formatters';
 import { XPShieldIcon, XPHardDriveIcon } from './XPIcons';
 

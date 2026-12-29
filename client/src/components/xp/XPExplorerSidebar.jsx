@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { 
-  Upload, 
-  Download, 
-  Trash2, 
-  Star, 
-  Clock, 
-  Settings, 
-  ShieldCheck, 
-  KeyRound, 
-  HardDrive,
-  Folder,
+import  { useState } from 'react';
+import { useNavigate,  } from 'react-router-dom';
+import {
+  Upload,
+  Download,
+  Trash2,
+  Star,
+
+  Settings,
+  ShieldCheck,
+
+
+
   FileText,
   FileCode,
   Image as ImageIcon,
@@ -19,7 +19,7 @@ import {
   Presentation
 } from 'lucide-react';
 import { formatBytes } from '../../utils/formatters';
-import { XPFolderIcon, XPHardDriveIcon, XPShieldIcon, XPKeyIcon } from './XPIcons';
+import { XPFolderIcon, XPHardDriveIcon, XPShieldIcon,  } from './XPIcons';
 
 export default function XPExplorerSidebar({
   selectedCategory = 'all',
@@ -29,7 +29,7 @@ export default function XPExplorerSidebar({
   onDeleteSelected,
   selectedCount = 0,
   user,
-  stats
+
 }) {
   const navigate = useNavigate();
   const [tasksOpen, setTasksOpen] = useState(true);
@@ -45,7 +45,7 @@ export default function XPExplorerSidebar({
     <aside className="xp-task-pane w-64 shrink-0 flex flex-col gap-2 select-none border-r border-[#ffffff]">
       {/* 1. FILE AND FOLDER TASKS */}
       <div className="xp-task-box">
-        <div 
+        <div
           className="xp-task-box-header"
           onClick={() => setTasksOpen(!tasksOpen)}
         >
@@ -54,15 +54,15 @@ export default function XPExplorerSidebar({
         </div>
         {tasksOpen && (
           <div className="xp-task-box-content space-y-1">
-            <div 
+            <div
               className="xp-task-link"
               onClick={onOpenUpload}
             >
               <Upload className="w-3.5 h-3.5 text-blue-700 shrink-0" />
               <span className="font-bold text-blue-900">Upload a file</span>
             </div>
-            
-            <div 
+
+            <div
               className={`xp-task-link ${selectedCount === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
               onClick={selectedCount > 0 ? onDownloadSelected : undefined}
             >
@@ -70,7 +70,7 @@ export default function XPExplorerSidebar({
               <span>Download selected {selectedCount > 0 ? `(${selectedCount})` : ''}</span>
             </div>
 
-            <div 
+            <div
               className={`xp-task-link ${selectedCount === 0 ? 'opacity-50 cursor-not-allowed' : 'text-red-700'}`}
               onClick={selectedCount > 0 ? onDeleteSelected : undefined}
             >
@@ -83,7 +83,7 @@ export default function XPExplorerSidebar({
 
       {/* 2. FILE TYPES */}
       <div className="xp-task-box">
-        <div 
+        <div
           className="xp-task-box-header"
           onClick={() => setFileTypesOpen(!fileTypesOpen)}
         >
@@ -120,7 +120,7 @@ export default function XPExplorerSidebar({
 
       {/* 3. OTHER PLACES */}
       <div className="xp-task-box">
-        <div 
+        <div
           className="xp-task-box-header"
           onClick={() => setPlacesOpen(!placesOpen)}
         >
@@ -129,7 +129,7 @@ export default function XPExplorerSidebar({
         </div>
         {placesOpen && (
           <div className="xp-task-box-content space-y-1">
-            <div 
+            <div
               className={`xp-task-link ${selectedCategory === 'starred' ? 'bg-blue-600 text-white font-bold px-1 rounded' : ''}`}
               onClick={() => onSelectCategory && onSelectCategory('starred')}
             >
@@ -137,7 +137,7 @@ export default function XPExplorerSidebar({
               <span>Starred Files</span>
             </div>
 
-            <div 
+            <div
               className="xp-task-link"
               onClick={() => navigate('/security')}
             >
@@ -145,7 +145,7 @@ export default function XPExplorerSidebar({
               <span>Security Center</span>
             </div>
 
-            <div 
+            <div
               className="xp-task-link"
               onClick={() => navigate('/settings')}
             >
@@ -158,7 +158,7 @@ export default function XPExplorerSidebar({
 
       {/* 4. DETAILS / STORAGE */}
       <div className="xp-task-box">
-        <div 
+        <div
           className="xp-task-box-header"
           onClick={() => setDetailsOpen(!detailsOpen)}
         >
@@ -171,7 +171,7 @@ export default function XPExplorerSidebar({
               <XPHardDriveIcon className="w-4 h-4 shrink-0" />
               <span>Academic Storage (C:)</span>
             </div>
-            
+
             <div className="text-[10px] text-slate-700">
               <div>Used: <strong>{formatBytes(totalUsed)}</strong></div>
               <div>Free: <strong>{formatBytes(Math.max(0, totalLimit - totalUsed))}</strong></div>
@@ -180,7 +180,7 @@ export default function XPExplorerSidebar({
 
             {/* Classic XP Green Segmented Meter */}
             <div className="xp-progress-track">
-              <div 
+              <div
                 className="xp-progress-fill"
                 style={{ width: `${percentUsed}%` }}
               />

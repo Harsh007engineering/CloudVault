@@ -1,20 +1,20 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { 
-  ShieldCheck, 
-  Users, 
-  Files, 
-  HardDrive, 
-  Search, 
-  RefreshCw, 
-  Key, 
-  Sliders, 
-  UserCheck, 
-  UserX, 
-  Copy, 
-  Check, 
-  X, 
-  AlertCircle 
+import  { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate,  } from 'react-router-dom';
+import {
+  ShieldCheck,
+  Users,
+  Files,
+  HardDrive,
+  Search,
+  RefreshCw,
+  Key,
+  Sliders,
+  UserCheck,
+  UserX,
+  Copy,
+  Check,
+  X,
+
 } from 'lucide-react';
 import api from '../services/api';
 import Navbar from '../components/layout/Navbar';
@@ -713,8 +713,8 @@ export default function AdminPage() {
                 value={newQuotaMiB}
                 onChange={(e) => setNewQuotaMiB(e.target.value)}
                 className={`w-full px-3.5 py-2.5 text-sm rounded-xl focus:outline-none ${
-                  isDark 
-                    ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50' 
+                  isDark
+                    ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50'
                     : 'bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-300 text-slate-900 focus:ring-4 focus:ring-brand-500/15 shadow-sm'
                 }`}
               />
@@ -784,8 +784,8 @@ export default function AdminPage() {
         {/* System Metric Cards */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div className={`rounded-3xl p-5 backdrop-blur-xl border transition-all ${
-            isDark 
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
               : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
           }`}>
             <div className="flex items-center justify-between">
@@ -803,8 +803,8 @@ export default function AdminPage() {
           </div>
 
           <div className={`rounded-3xl p-5 backdrop-blur-xl border transition-all ${
-            isDark 
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
               : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
           }`}>
             <div className="flex items-center justify-between">
@@ -822,8 +822,8 @@ export default function AdminPage() {
           </div>
 
           <div className={`rounded-3xl p-5 backdrop-blur-xl border transition-all ${
-            isDark 
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
               : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
           }`}>
             <div className="flex items-center justify-between">
@@ -845,8 +845,8 @@ export default function AdminPage() {
 
         {/* User Management Section */}
         <div className={`mt-8 rounded-3xl overflow-hidden backdrop-blur-xl border transition-all ${
-          isDark 
-            ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+          isDark
+            ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
             : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/60 ring-1 ring-slate-900/5'
         }`}>
           <div className={`p-5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
@@ -867,8 +867,8 @@ export default function AdminPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by username..."
                 className={`w-full pl-9 pr-3 py-1.5 text-xs rounded-xl focus:outline-none transition-all ${
-                  isDark 
-                    ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-purple-500/30' 
+                  isDark
+                    ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-purple-500/30'
                     : 'bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-300 text-slate-900 focus:ring-4 focus:ring-purple-500/15 shadow-sm'
                 }`}
               />

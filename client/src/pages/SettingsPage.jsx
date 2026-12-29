@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, KeyRound, Lock, HardDrive, User, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {  KeyRound, Lock, HardDrive, User, AlertTriangle,  } from 'lucide-react';
 import api from '../services/api';
 import Navbar from '../components/layout/Navbar';
 import LabReminderBanner from '../components/layout/LabReminderBanner';
@@ -11,7 +11,7 @@ import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/useTheme';
 import { formatBytes, formatDate } from '../utils/formatters';
 import XPTitleBar from '../components/xp/XPTitleBar';
-import { XPComputerIcon, XPHardDriveIcon, XPShieldIcon, XPKeyIcon } from '../components/xp/XPIcons';
+import { XPComputerIcon, XPHardDriveIcon,   } from '../components/xp/XPIcons';
 import ThemeToggle from '../components/common/ThemeToggle';
 
 export default function SettingsPage() {
@@ -86,8 +86,8 @@ export default function SettingsPage() {
     }
   };
 
-  const percentUsed = user?.storageLimit 
-    ? Math.min(100, Math.round((user.storageUsed / user.storageLimit) * 100)) 
+  const percentUsed = user?.storageLimit
+    ? Math.min(100, Math.round((user.storageUsed / user.storageLimit) * 100))
     : 0;
 
   // Windows XP Professional System Properties Dialog
@@ -257,7 +257,7 @@ export default function SettingsPage() {
             {xpTab === 'security' && (
               <form onSubmit={handlePasswordChange} className="space-y-3">
                 <div className="font-bold text-slate-800">Change Account Password:</div>
-                
+
                 <div className="space-y-2 max-w-sm">
                   <div>
                     <label className="block text-slate-700 mb-0.5">Current Password:</label>
@@ -384,7 +384,7 @@ export default function SettingsPage() {
 
                   <div className="pt-2">
                     <div className="xp-progress-track">
-                      <div 
+                      <div
                         className="xp-progress-fill"
                         style={{ width: `${percentUsed}%` }}
                       />
@@ -457,8 +457,8 @@ export default function SettingsPage() {
         <div className="space-y-4 sm:space-y-6">
           {/* Account Overview Card */}
           <div className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
-            isDark 
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
               : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
           }`}>
             <div className={`flex items-center gap-3 pb-4 border-b ${
@@ -499,8 +499,8 @@ export default function SettingsPage() {
 
           {/* Storage Information Card */}
           <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
-            isDark 
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
               : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
           }`}>
             <div className={`flex items-center gap-3 pb-4 border-b ${
@@ -540,8 +540,8 @@ export default function SettingsPage() {
 
           {/* Change Password Card */}
           <div className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
-            isDark 
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
               : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
           }`}>
             <div className={`flex items-center gap-3 pb-4 border-b ${
@@ -571,8 +571,8 @@ export default function SettingsPage() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   className={`w-full px-3.5 py-2.5 text-xs rounded-xl transition-all focus:outline-none ${
-                    isDark 
-                      ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50' 
+                    isDark
+                      ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50'
                       : 'bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-300 text-slate-900 focus:ring-4 focus:ring-brand-500/15 shadow-sm'
                   }`}
                 />
@@ -591,8 +591,8 @@ export default function SettingsPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className={`w-full px-3.5 py-2.5 text-xs rounded-xl transition-all focus:outline-none ${
-                    isDark 
-                      ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50' 
+                    isDark
+                      ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50'
                       : 'bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-300 text-slate-900 focus:ring-4 focus:ring-brand-500/15 shadow-sm'
                   }`}
                 />
@@ -611,8 +611,8 @@ export default function SettingsPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className={`w-full px-3.5 py-2.5 text-xs rounded-xl transition-all focus:outline-none ${
-                    isDark 
-                      ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50' 
+                    isDark
+                      ? 'bg-slate-800/90 border border-slate-700 text-white focus:ring-2 focus:ring-brand-500/50'
                       : 'bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-300 text-slate-900 focus:ring-4 focus:ring-brand-500/15 shadow-sm'
                   }`}
                 />
@@ -630,8 +630,8 @@ export default function SettingsPage() {
 
           {/* Recovery Codes Card */}
           <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
-            isDark 
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
               : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
           }`}>
             <div className={`flex items-center gap-3 pb-4 border-b ${
@@ -661,8 +661,8 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => setShowRegenConfirm(true)}
                   className={`mt-4 px-4 py-2.5 border rounded-xl text-xs font-semibold transition-all ${
-                    isDark 
-                      ? 'border-slate-700 text-slate-200 hover:bg-slate-800' 
+                    isDark
+                      ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
                       : 'border-slate-300 text-slate-700 hover:bg-slate-100 shadow-sm'
                   }`}
                 >
@@ -688,8 +688,8 @@ export default function SettingsPage() {
                     value={regenPassword}
                     onChange={(e) => setRegenPassword(e.target.value)}
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl focus:outline-none mb-3 ${
-                      isDark 
-                        ? 'bg-slate-900 border border-amber-800 text-white focus:ring-2 focus:ring-amber-500' 
+                      isDark
+                        ? 'bg-slate-900 border border-amber-800 text-white focus:ring-2 focus:ring-amber-500'
                         : 'bg-white border border-amber-300 text-slate-900 focus:ring-4 focus:ring-amber-500/20 shadow-sm'
                     }`}
                   />

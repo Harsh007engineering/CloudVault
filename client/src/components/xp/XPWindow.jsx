@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import XPTitleBar from './XPTitleBar';
 
 export default function XPWindow({
@@ -23,7 +23,7 @@ export default function XPWindow({
   };
 
   return (
-    <div 
+    <div
       className={`xp-window ${isMaximized ? 'fixed inset-0 z-40 rounded-none border-0' : 'w-full max-w-7xl mx-auto my-3'} ${className}`}
       style={style}
     >

@@ -1,4 +1,3 @@
-import React from 'react';
 import { XPFolderIcon } from './XPIcons';
 
 export default function XPTitleBar({

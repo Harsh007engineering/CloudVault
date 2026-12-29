@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import { UploadCloud, Shield } from 'lucide-react';
 
 export default function GlobalDropzone({ onFilesDropped }) {
   const [isDragging, setIsDragging] = useState(false);
-  const [dragCounter, setDragCounter] = useState(0);
+  const [, setDragCounter] = useState(0);
 
   useEffect(() => {
     const handleDragEnter = (e) => {

@@ -1,7 +1,7 @@
 {
   "framework": "vite",
-  "installCommand": "npm install --include=dev && npm install --prefix client --include=dev",
-  "buildCommand": "npm run build --prefix client",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build",
   "outputDirectory": "client/dist",
   "cleanUrls": true,
   "rewrites": [
@@ -36,7 +36,7 @@
         },
         {
           "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
+          "value": "no-referrer"
         }
       ]
     }

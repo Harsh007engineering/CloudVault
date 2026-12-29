@@ -1,6 +1,5 @@
-import React from 'react';
 import XPTitleBar from './XPTitleBar';
-import { XPComputerIcon, XPFolderIcon } from './XPIcons';
+import { XPComputerIcon,  } from './XPIcons';
 import { formatBytes } from '../../utils/formatters';
 
 export default function XPAboutModal({
@@ -12,7 +11,7 @@ export default function XPAboutModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-      <div 
+      <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="xp-about-title"

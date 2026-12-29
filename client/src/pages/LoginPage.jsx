@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Cloud, Lock, User, ArrowRight, ShieldCheck, AlertCircle, KeyRound, HardDrive } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -174,8 +174,8 @@ export default function LoginPage() {
         {/* Public Computer Notice Pill */}
         <div className="mb-6 max-w-lg mx-auto lg:max-w-none">
           <div className={`border rounded-2xl p-3 flex items-center gap-2.5 text-xs backdrop-blur-md transition-all shadow-sm ${
-            isDark 
-              ? 'bg-amber-950/40 border-amber-900/60 text-amber-200' 
+            isDark
+              ? 'bg-amber-950/40 border-amber-900/60 text-amber-200'
               : 'bg-amber-500/10 border-amber-200/80 text-amber-900 shadow-amber-500/5'
           }`}>
             <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
@@ -187,14 +187,14 @@ export default function LoginPage() {
 
         {/* 2-Column Container */}
         <div className={`grid grid-cols-1 lg:grid-cols-12 rounded-3xl border overflow-hidden backdrop-blur-2xl transition-all ${
-          isDark 
-            ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/50 ring-1 ring-white/5' 
+          isDark
+            ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/50 ring-1 ring-white/5'
             : 'bg-white/95 border-slate-200/90 shadow-2xl shadow-indigo-500/5 ring-1 ring-slate-900/5'
         }`}>
           {/* LEFT COLUMN: Value Proposition & Security Badges */}
           <div className={`lg:col-span-5 p-5 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r ${
-            isDark 
-              ? 'bg-gradient-to-br from-slate-900/90 to-brand-950/30 border-slate-800' 
+            isDark
+              ? 'bg-gradient-to-br from-slate-900/90 to-brand-950/30 border-slate-800'
               : 'bg-gradient-to-br from-brand-50/60 via-slate-50 to-indigo-50/40 border-slate-200/80'
           }`}>
             <div>
@@ -209,8 +209,8 @@ export default function LoginPage() {
 
               <div className="inline-block mb-2 sm:mb-3">
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${
-                  isDark 
-                    ? 'bg-brand-950/60 text-brand-300 border-brand-800/60' 
+                  isDark
+                    ? 'bg-brand-950/60 text-brand-300 border-brand-800/60'
                     : 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
                 }`}>
                   Campus Edition
@@ -275,8 +275,8 @@ export default function LoginPage() {
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <div>
-                  <label 
-                    htmlFor="username" 
+                  <label
+                    htmlFor="username"
                     className={`block text-xs font-semibold mb-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
                   >
                     Student Username
@@ -293,8 +293,8 @@ export default function LoginPage() {
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="e.g. hr_007"
                       className={`block w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-all ${
-                        isDark 
-                          ? 'bg-slate-950/60 border-slate-700/80 text-white placeholder-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20' 
+                        isDark
+                          ? 'bg-slate-950/60 border-slate-700/80 text-white placeholder-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20'
                           : 'bg-slate-50/90 border-slate-200 text-slate-900 placeholder-slate-400 hover:bg-white focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15'
                       }`}
                     />
@@ -303,8 +303,8 @@ export default function LoginPage() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label 
-                      htmlFor="password" 
+                    <label
+                      htmlFor="password"
                       className={`block text-xs font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
                     >
                       Password
@@ -328,8 +328,8 @@ export default function LoginPage() {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
                       className={`block w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-all ${
-                        isDark 
-                          ? 'bg-slate-950/60 border-slate-700/80 text-white placeholder-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20' 
+                        isDark
+                          ? 'bg-slate-950/60 border-slate-700/80 text-white placeholder-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20'
                           : 'bg-slate-50/90 border-slate-200 text-slate-900 placeholder-slate-400 hover:bg-white focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15'
                       }`}
                     />

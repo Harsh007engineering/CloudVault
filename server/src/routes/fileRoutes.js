@@ -1,7 +1,6 @@
 const express = require('express');
 const fileController = require('../controllers/fileController');
 const { authenticateUser, checkForcePasswordChange } = require('../middleware/authMiddleware');
-const upload = require('../middleware/upload');
 
 const router = express.Router();
 
@@ -10,7 +9,7 @@ router.use(authenticateUser);
 router.use(checkForcePasswordChange);
 
 // File management routes
-router.post('/upload', upload.array('files', 10), fileController.uploadFiles);
+router.use('/uploads', require('./uploads'));
 router.post('/batch-delete', fileController.batchDelete);
 router.get('/stats', fileController.getStorageStats);
 router.get('/', fileController.getFiles);

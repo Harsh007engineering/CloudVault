@@ -28,9 +28,8 @@ const startServer = async () => {
 
     process.on('SIGINT', () => shutdown('SIGINT'));
     process.on('SIGTERM', () => shutdown('SIGTERM'));
-
   } catch (error) {
-    console.error(`[Server] Failed to start:`, error);
+    console.error('Database connection failed');
     process.exit(1);
   }
 };

@@ -1,20 +1,20 @@
-import React, { useState } from 'react';
-import { 
-  ShieldCheck, 
-  KeyRound, 
-  Lock, 
-  HardDrive, 
-  User, 
-  AlertCircle, 
-  CheckCircle2, 
-  RefreshCw, 
-  DownloadCloud, 
-  Layers, 
-  FileCheck, 
-  Clock, 
-  Terminal,
-  HelpCircle,
-  ExternalLink
+import  { useState } from 'react';
+import {
+  ShieldCheck,
+
+  Lock,
+
+
+
+  CheckCircle2,
+
+
+  Layers,
+  FileCheck,
+  Clock,
+
+
+
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -25,7 +25,7 @@ import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
 import AmbientBackground from '../components/common/AmbientBackground';
 import RecoveryCodesModal from '../components/modals/RecoveryCodesModal';
-import { formatBytes, formatDate } from '../utils/formatters';
+import { formatBytes,  } from '../utils/formatters';
 import XPTitleBar from '../components/xp/XPTitleBar';
 import { XPShieldIcon, XPKeyIcon, XPComputerIcon } from '../components/xp/XPIcons';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -66,8 +66,8 @@ export default function SecurityCenterPage() {
     }
   };
 
-  const recoveryCodesRemaining = typeof user?.recoveryCodesRemaining === 'number' 
-    ? user.recoveryCodesRemaining 
+  const recoveryCodesRemaining = typeof user?.recoveryCodesRemaining === 'number'
+    ? user.recoveryCodesRemaining
     : 5;
 
   // Windows XP Professional Security Center
@@ -260,8 +260,8 @@ export default function SecurityCenterPage() {
                       <span>Cryptographic Recovery Codes</span>
                     </div>
                     <span className={`px-2 py-0.5 border text-[10px] font-bold rounded ${
-                      recoveryCodesRemaining > 0 
-                        ? 'bg-blue-100 border-blue-600 text-blue-900' 
+                      recoveryCodesRemaining > 0
+                        ? 'bg-blue-100 border-blue-600 text-blue-900'
                         : 'bg-red-100 border-red-600 text-red-900'
                     }`}>
                       {recoveryCodesRemaining} Remaining
@@ -304,7 +304,7 @@ export default function SecurityCenterPage() {
       isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
     } flex flex-col antialiased transition-colors relative selection:bg-brand-500 selection:text-white`}>
       <AmbientBackground isDark={isDark} />
-      
+
       {/* Navbar with mobile drawer toggle */}
       <Navbar onToggleMobileSidebar={() => setMobileSidebarOpen((prev) => !prev)} />
 
@@ -344,8 +344,8 @@ export default function SecurityCenterPage() {
                     Security Center
                   </h1>
                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${
-                    isDark 
-                      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/80' 
+                    isDark
+                      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/80'
                       : 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-sm'
                   }`}>
                     Lab Safe Active
@@ -360,11 +360,11 @@ export default function SecurityCenterPage() {
 
           {/* Real Security Status Grid */}
           <div className="mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            
+
             {/* 1. Lab PC Safe Mode Status Card */}
             <div className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
-              isDark 
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
                 : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
             }`}>
               <div className="flex items-center justify-between pb-4 border-b border-slate-500/10 mb-5">
@@ -438,8 +438,8 @@ export default function SecurityCenterPage() {
 
             {/* 2. Account Protection Card */}
             <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
-              isDark 
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
                 : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
             }`}>
               <div className="flex items-center justify-between pb-4 border-b border-slate-500/10 mb-5">
@@ -491,8 +491,8 @@ export default function SecurityCenterPage() {
 
             {/* 3. Cryptographic Recovery Codes Card */}
             <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all md:col-span-2 ${
-              isDark 
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
                 : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
             }`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-500/10 mb-5">
@@ -510,8 +510,8 @@ export default function SecurityCenterPage() {
 
                 <div className="flex items-center gap-3">
                   <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                    recoveryCodesRemaining > 0 
-                      ? 'bg-brand-500/10 text-brand-400 border-brand-500/30' 
+                    recoveryCodesRemaining > 0
+                      ? 'bg-brand-500/10 text-brand-400 border-brand-500/30'
                       : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
                   }`}>
                     {recoveryCodesRemaining} remaining
@@ -549,8 +549,8 @@ export default function SecurityCenterPage() {
                       onChange={(e) => setRegenPassword(e.target.value)}
                       required
                       className={`flex-1 rounded-xl px-3.5 py-2 text-xs border focus:outline-none ${
-                        isDark 
-                          ? 'bg-slate-900 border-slate-700 text-white focus:ring-2 focus:ring-brand-500' 
+                        isDark
+                          ? 'bg-slate-900 border-slate-700 text-white focus:ring-2 focus:ring-brand-500'
                           : 'bg-white border-slate-300 text-slate-900 focus:ring-2 focus:ring-brand-500'
                       }`}
                     />
@@ -582,8 +582,8 @@ export default function SecurityCenterPage() {
 
             {/* 4. Session Security Details Card */}
             <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all md:col-span-2 ${
-              isDark 
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5' 
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
                 : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
             }`}>
               <div className="flex items-center gap-2.5 pb-4 border-b border-slate-500/10 mb-4">

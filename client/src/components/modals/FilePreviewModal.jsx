@@ -1,16 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  Download, 
-  Trash2, 
-  Star, 
-  Edit3, 
-  Copy, 
-  Check, 
-  Eye, 
-  FileText, 
-  Calendar, 
-  HardDrive, 
+import  { useState, useEffect } from 'react';
+import {
+  X,
+  Download,
+  Trash2,
+  Star,
+  Edit3,
+  Copy,
+  Check,
+
+  FileText,
+  Calendar,
+
   FileCode,
   ZoomIn,
   ZoomOut,
@@ -21,15 +21,15 @@ import { useToast } from '../../context/ToastContext';
 import { useTheme } from '../../context/useTheme';
 import { getFileDownloadUrl } from '../../services/api';
 
-export default function FilePreviewModal({ 
-  file, 
-  isOpen, 
-  onClose, 
-  onToggleStar, 
-  onRenameRequest, 
-  onDeleteRequest 
+export default function FilePreviewModal({
+  file,
+  isOpen,
+  onClose,
+  onToggleStar,
+  onRenameRequest,
+  onDeleteRequest
 }) {
-  const { success, error: toastError } = useToast();
+  const { success,  } = useToast();
   const { isDark, isXP } = useTheme();
   const [textContent, setTextContent] = useState(null);
   const [textLoading, setTextLoading] = useState(false);
@@ -86,17 +86,17 @@ export default function FilePreviewModal({
   const textLines = textContent ? textContent.split('\n') : [];
 
   if (isXP) {
-    const viewerTitle = isImage 
+    const viewerTitle = isImage
       ? `Windows Picture and Fax Viewer - ${file.originalName}`
       : isCode
         ? `${file.originalName} - Notepad`
         : `CloudVault Document Viewer - ${file.originalName}`;
 
     return (
-      <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/50" 
-        role="dialog" 
-        aria-modal="true" 
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/50"
+        role="dialog"
+        aria-modal="true"
         aria-label={`Preview: ${file.originalName}`}
       >
         <div className={`xp-window-dialog flex flex-col overflow-hidden w-full ${isFullscreen ? 'fixed inset-0 z-50 rounded-none border-0' : 'max-w-4xl h-[85vh]'} select-none animate-scale-in`}>
@@ -282,7 +282,7 @@ export default function FilePreviewModal({
       <div className={`shadow-2xl border flex flex-col md:flex-row overflow-hidden transition-all backdrop-blur-2xl ${
         isFullscreen ? 'w-screen h-screen rounded-none border-0' : 'rounded-2xl sm:rounded-3xl max-w-5xl w-full h-[90dvh] sm:h-[85vh] animate-scale-in'
       } ${isDark ? 'bg-slate-900/95 border-slate-800' : 'bg-white border-slate-200 shadow-slate-300/50'}`}>
-        
+
         {/* Main Preview Container */}
         <div className={`${mobileTab === 'preview' ? 'flex' : 'hidden md:flex'} flex-1 bg-slate-950 flex-col min-h-0 relative`}>
           {/* Preview Header Controls */}
@@ -539,7 +539,7 @@ export default function FilePreviewModal({
               onClick={() => onToggleStar(file)}
               className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
                 file.isStarred
-                  ? isDark 
+                  ? isDark
                     ? 'bg-amber-950/40 border-amber-900/60 text-amber-300 hover:bg-amber-900/60'
                     : 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 shadow-sm'
                   : isDark
