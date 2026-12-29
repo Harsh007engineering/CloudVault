@@ -1,11 +1,8 @@
-
 export default function AmbientBackground({ isDark }) {
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none">
       {/* Mesh Canvas in Light Mode */}
-      {!isDark && (
-        <div className="absolute inset-0 mesh-gradient-canvas opacity-85" />
-      )}
+      {!isDark && <div className="absolute inset-0 mesh-gradient-canvas opacity-85" />}
 
       {/* Subtle Dot Grid Pattern */}
       <div className="absolute inset-0 bg-dot-grid opacity-60" />

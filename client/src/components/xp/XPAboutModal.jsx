@@ -1,27 +1,20 @@
 import XPTitleBar from './XPTitleBar';
-import { XPComputerIcon,  } from './XPIcons';
+import { XPComputerIcon } from './XPIcons';
 import { formatBytes } from '../../utils/formatters';
 
-export default function XPAboutModal({
-  isOpen = false,
-  onClose,
-  user
-}) {
+export default function XPAboutModal({ isOpen = false, onClose, user }) {
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
       <div
         role="dialog"
+        aria-label="About CloudVault"
         aria-modal="true"
         aria-labelledby="xp-about-title"
         className="xp-window-dialog w-full max-w-sm select-none animate-scale-in"
       >
-        <XPTitleBar
-          title="About CloudVault Professional"
-          icon={XPComputerIcon}
-          onClose={onClose}
-        />
+        <XPTitleBar title="About CloudVault Professional" icon={XPComputerIcon} onClose={onClose} />
 
         <div className="p-4 bg-[#ece9d8] text-[11px] text-slate-900 space-y-4">
           <div className="flex items-center gap-3">
@@ -38,7 +31,8 @@ export default function XPAboutModal({
           <div className="h-[1px] bg-slate-300 border-b border-white" />
 
           <p className="text-slate-700 leading-relaxed text-[11px]">
-            CloudVault is protected by cryptographic isolation, HTTP-only session tokens, and zero personal account footprint on university shared computers.
+            CloudVault is protected by cryptographic isolation, HTTP-only session tokens, and zero
+            personal account footprint on university shared computers.
           </p>
 
           <div className="space-y-1 text-[10px] text-slate-800 bg-white p-2.5 border border-[#7f9db9]">
@@ -54,6 +48,7 @@ export default function XPAboutModal({
         <div className="flex justify-end p-3 bg-[#ece9d8] border-t border-slate-300">
           <button
             type="button"
+            data-dismiss
             onClick={onClose}
             className="xp-btn xp-btn-primary min-w-[75px]"
           >

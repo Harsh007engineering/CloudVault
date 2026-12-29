@@ -11,20 +11,26 @@
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "install:all": "npm ci",
     "test:server": "npm test --prefix server",
-    "lint": "npm run lint --workspaces && eslint api",
+    "lint": "npm run lint --workspaces && eslint api scripts e2e server/scripts",
     "test": "npm test -w server",
-    "format": "prettier --write client/src server/src server/test api"
+    "format": "prettier --write client/src server/src server/test server/scripts api scripts e2e",
+    "test:browser": "node e2e/browser.cjs",
+    "smoke:r2": "node server/scripts/smoke.js",
+    "setup:env": "node scripts/prepare-env.cjs",
+    "format:check": "prettier --check client/src server/src server/test server/scripts api scripts e2e",
+    "db:local": "node scripts/local-db.cjs"
   },
   "workspaces": [
     "client",
     "server"
   ],
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.58.0",
     "concurrently": "^9.2.4",
     "eslint": "^10.17.0",
     "globals": "^16.5.0",
-    "prettier": "^3.7.4",
-    "@playwright/test": "^1.58.0"
+    "prettier": "^3.7.4"
   },
   "keywords": [
     "cloud-storage",

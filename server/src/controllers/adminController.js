@@ -122,7 +122,7 @@ const updateUserQuota = async (req, res, next) => {
     const { id } = req.params;
     const { storageLimitBytes } = req.body;
 
-    const limit = parseInt(storageLimitBytes, 10);
+    const limit = storageLimitBytes;
     if (isNaN(limit) || limit < 1048576) {
       // Minimum 1 MiB
       return sendError(

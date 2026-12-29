@@ -1,7 +1,7 @@
 import globals from 'globals';
 export default [
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,cjs}'],
     languageOptions: { globals: { ...globals.node } },
     rules: {
       'no-undef': 'error',
@@ -12,7 +12,7 @@ export default [
     },
   },
   {
-    files: ['client/src/**/*.{js,jsx}'],
+    files: ['client/src/**/*.{js,jsx,cjs}', 'e2e/**/*.cjs'],
     languageOptions: { globals: globals.browser, parserOptions: { ecmaFeatures: { jsx: true } } },
   },
 ];

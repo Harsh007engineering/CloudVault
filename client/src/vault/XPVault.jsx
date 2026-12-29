@@ -14,7 +14,7 @@ export default function XPVault({ v }) {
   const actions = {
     onOpenUpload: () => v.open('upload'),
     onDeleteSelected: v.remove,
-    onDownloadSelected: v.zip,
+    onDownloadSelected: v.trash ? undefined : v.zip,
     onRefresh: v.refresh,
     viewMode: v.view,
     onToggleViewMode: v.setView,

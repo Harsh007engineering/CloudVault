@@ -52,7 +52,7 @@ export default function FilePreviewModal({ file, v }) {
             className="cv-btn capitalize"
             onClick={() => v.open(kind, kind === 'delete' ? [file] : file)}
           >
-            {kind}
+            {kind[0].toUpperCase() + kind.slice(1)}
           </button>
         ))}
         {image && (

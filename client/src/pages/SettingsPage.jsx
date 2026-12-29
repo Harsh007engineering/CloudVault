@@ -1,6 +1,6 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {  KeyRound, Lock, HardDrive, User, AlertTriangle,  } from 'lucide-react';
+import { KeyRound, Lock, HardDrive, User, AlertTriangle } from 'lucide-react';
 import api from '../services/api';
 import Navbar from '../components/layout/Navbar';
 import LabReminderBanner from '../components/layout/LabReminderBanner';
@@ -11,7 +11,7 @@ import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/useTheme';
 import { formatBytes, formatDate } from '../utils/formatters';
 import XPTitleBar from '../components/xp/XPTitleBar';
-import { XPComputerIcon, XPHardDriveIcon,   } from '../components/xp/XPIcons';
+import { XPComputerIcon, XPHardDriveIcon } from '../components/xp/XPIcons';
 import ThemeToggle from '../components/common/ThemeToggle';
 
 export default function SettingsPage() {
@@ -49,7 +49,7 @@ export default function SettingsPage() {
       const res = await api.post('/auth/change-password', {
         currentPassword,
         newPassword,
-        confirmPassword
+        confirmPassword,
       });
       if (res.success) {
         success('Password updated successfully');
@@ -71,7 +71,7 @@ export default function SettingsPage() {
     setRegenerating(true);
     try {
       const res = await api.post('/auth/regenerate-recovery-codes', {
-        currentPassword: regenPassword
+        currentPassword: regenPassword,
       });
       if (res.success && res.data?.recoveryCodes) {
         setNewCodes(res.data.recoveryCodes);
@@ -96,11 +96,7 @@ export default function SettingsPage() {
       <div className="min-h-screen bg-[#004e98] flex flex-col justify-center items-center p-4 relative font-sans select-none">
         {/* Recovery Codes Presentation Modal */}
         {newCodes && (
-          <RecoveryCodesModal
-            codes={newCodes}
-            onClose={() => setNewCodes(null)}
-            isRegeneration={true}
-          />
+          <RecoveryCodesModal codes={newCodes} onClose={() => setNewCodes(null)} isRegeneration={true} />
         )}
 
         {/* Top right theme toggle */}
@@ -165,7 +161,9 @@ export default function SettingsPage() {
                   <div>
                     <div className="font-bold text-sm text-blue-950">CloudVault Professional</div>
                     <div className="text-[10px] text-slate-600">Academic University Edition</div>
-                    <div className="text-[10px] text-slate-600">Service Pack 2 (Build 2600.academic)</div>
+                    <div className="text-[10px] text-slate-600">
+                      Service Pack 2 (Build 2600.academic)
+                    </div>
                   </div>
                 </div>
 
@@ -192,7 +190,8 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="p-2.5 bg-emerald-50 border border-emerald-300 text-emerald-900 text-[10px]">
-                  🛡️ <strong>Laboratory Safe Mode:</strong> No persistent login tokens are retained in browser cache.
+                  🛡️ <strong>Laboratory Safe Mode:</strong> No persistent login tokens are retained in
+                  browser cache.
                 </div>
               </div>
             )}
@@ -201,9 +200,12 @@ export default function SettingsPage() {
             {xpTab === 'appearance' && (
               <div className="space-y-4">
                 <div>
-                  <div className="font-bold text-slate-800 mb-1">Select Desktop Theme &amp; Color Scheme:</div>
+                  <div className="font-bold text-slate-800 mb-1">
+                    Select Desktop Theme &amp; Color Scheme:
+                  </div>
                   <p className="text-[10px] text-slate-600 mb-3">
-                    Switching between modern SaaS and nostalgic Windows XP Professional takes effect instantly.
+                    Switching between modern SaaS and nostalgic Windows XP Professional takes effect
+                    instantly.
                   </p>
                 </div>
 
@@ -218,7 +220,9 @@ export default function SettingsPage() {
                     />
                     <div>
                       <span className="font-bold text-slate-900">☀ Windows Light Mode</span>
-                      <span className="block text-[10px] text-slate-500">Clean, crisp modern light interface</span>
+                      <span className="block text-[10px] text-slate-500">
+                        Clean, crisp modern light interface
+                      </span>
                     </div>
                   </label>
 
@@ -231,8 +235,12 @@ export default function SettingsPage() {
                       className="accent-blue-600"
                     />
                     <div>
-                      <span className="font-bold text-slate-900">🌙 CloudVault Dark Mode (Campus Night)</span>
-                      <span className="block text-[10px] text-slate-500">Deep obsidian and navy developer theme</span>
+                      <span className="font-bold text-slate-900">
+                        🌙 CloudVault Dark Mode (Campus Night)
+                      </span>
+                      <span className="block text-[10px] text-slate-500">
+                        Deep obsidian and navy developer theme
+                      </span>
                     </div>
                   </label>
 
@@ -245,8 +253,12 @@ export default function SettingsPage() {
                       className="accent-blue-600"
                     />
                     <div>
-                      <span className="font-bold text-blue-900">🪟 Windows XP Professional (Luna Blue)</span>
-                      <span className="block text-[10px] text-slate-500">Authentic Luna blue title bars, bevels, and Explorer interface</span>
+                      <span className="font-bold text-blue-900">
+                        🪟 Windows XP Professional (Luna Blue)
+                      </span>
+                      <span className="block text-[10px] text-slate-500">
+                        Authentic Luna blue title bars, bevels, and Explorer interface
+                      </span>
                     </div>
                   </label>
                 </div>
@@ -264,6 +276,7 @@ export default function SettingsPage() {
                     <input
                       type="password"
                       required
+                      aria-label="Current password"
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       className="xp-input w-full text-xs"
@@ -276,6 +289,7 @@ export default function SettingsPage() {
                       type="password"
                       required
                       minLength={8}
+                      aria-label="New password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       className="xp-input w-full text-xs"
@@ -288,6 +302,7 @@ export default function SettingsPage() {
                       type="password"
                       required
                       minLength={8}
+                      aria-label="Confirm new password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       className="xp-input w-full text-xs"
@@ -310,20 +325,20 @@ export default function SettingsPage() {
               <div className="space-y-3">
                 <div className="font-bold text-slate-800">Single-Use Cryptographic Recovery Codes:</div>
                 <p className="text-[10px] text-slate-600 leading-relaxed">
-                  Because CloudVault collects no email addresses, your recovery codes are your emergency key.
-                  Generating new codes will <strong>immediately invalidate all previously issued codes</strong>.
+                  Because CloudVault collects no email addresses, your recovery codes are your emergency
+                  key. Generating new codes will{' '}
+                  <strong>immediately invalidate all previously issued codes</strong>.
                 </p>
 
                 {!showRegenConfirm ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowRegenConfirm(true)}
-                    className="xp-btn"
-                  >
+                  <button type="button" onClick={() => setShowRegenConfirm(true)} className="xp-btn">
                     Generate 5 New Recovery Codes...
                   </button>
                 ) : (
-                  <form onSubmit={handleRegenerateCodes} className="bg-white border border-[#7f9db9] p-3 space-y-2 max-w-sm">
+                  <form
+                    onSubmit={handleRegenerateCodes}
+                    className="bg-white border border-[#7f9db9] p-3 space-y-2 max-w-sm"
+                  >
                     <div className="text-[10px] text-amber-900 font-bold">
                       Enter current password to confirm regeneration:
                     </div>
@@ -331,6 +346,7 @@ export default function SettingsPage() {
                       type="password"
                       required
                       placeholder="Current password"
+                      aria-label="Current password for new recovery codes"
                       value={regenPassword}
                       onChange={(e) => setRegenPassword(e.target.value)}
                       className="xp-input w-full text-xs"
@@ -363,8 +379,13 @@ export default function SettingsPage() {
                   <XPHardDriveIcon className="w-10 h-10 shrink-0" />
                   <div>
                     <div className="font-bold text-sm text-blue-950">Local Cloud Drive (C:)</div>
-                    <div className="text-[10px] text-slate-600">Type: Cloudflare R2 Virtual Drive</div>
-                    <div className="text-[10px] text-slate-600">File System: CloudVault Object Store</div>
+                    <div className="text-[10px] text-slate-600">
+                      Type:{' '}
+                      {user?.storageProvider === 'r2' ? 'Cloudflare R2' : 'Local development storage'}
+                    </div>
+                    <div className="text-[10px] text-slate-600">
+                      File System: CloudVault Object Store
+                    </div>
                   </div>
                 </div>
 
@@ -375,7 +396,11 @@ export default function SettingsPage() {
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-700">Free Space:</span>
-                    <span className="font-mono">{formatBytes(Math.max(0, (user?.storageLimit || 524288000) - (user?.storageUsed || 0)))}</span>
+                    <span className="font-mono">
+                      {formatBytes(
+                        Math.max(0, (user?.storageLimit || 524288000) - (user?.storageUsed || 0))
+                      )}
+                    </span>
                   </div>
                   <div className="flex justify-between text-xs border-t border-slate-300 pt-1 font-bold">
                     <span>Capacity:</span>
@@ -384,10 +409,7 @@ export default function SettingsPage() {
 
                   <div className="pt-2">
                     <div className="xp-progress-track">
-                      <div
-                        className="xp-progress-fill"
-                        style={{ width: `${percentUsed}%` }}
-                      />
+                      <div className="xp-progress-fill" style={{ width: `${percentUsed}%` }} />
                     </div>
                     <div className="text-right text-[10px] font-mono text-slate-600 mt-1 font-bold">
                       {percentUsed}% Quota Utilized
@@ -407,18 +429,10 @@ export default function SettingsPage() {
             >
               OK
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard')}
-              className="xp-btn min-w-[75px]"
-            >
+            <button type="button" onClick={() => navigate('/dashboard')} className="xp-btn min-w-[75px]">
               Cancel
             </button>
-            <button
-              type="button"
-              disabled
-              className="xp-btn min-w-[75px] opacity-60"
-            >
+            <button type="button" disabled className="xp-btn min-w-[75px] opacity-60">
               Apply
             </button>
           </div>
@@ -428,26 +442,26 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className={`min-h-screen ${
-      isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
-    } flex flex-col transition-colors relative selection:bg-brand-500 selection:text-white`}>
+    <div
+      className={`min-h-screen ${
+        isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
+      } flex flex-col transition-colors relative selection:bg-brand-500 selection:text-white`}
+    >
       <AmbientBackground isDark={isDark} />
       <LabReminderBanner />
       <Navbar />
 
       {/* Recovery Codes Presentation Modal when regenerated */}
       {newCodes && (
-        <RecoveryCodesModal
-          codes={newCodes}
-          onClose={() => setNewCodes(null)}
-          isRegeneration={true}
-        />
+        <RecoveryCodesModal codes={newCodes} onClose={() => setNewCodes(null)} isRegeneration={true} />
       )}
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8 relative z-10">
-        <h1 className={`text-xl sm:text-2xl font-extrabold tracking-tight mb-1.5 sm:mb-2 ${
-          isDark ? 'text-white' : 'text-slate-900'
-        }`}>
+        <h1
+          className={`text-xl sm:text-2xl font-extrabold tracking-tight mb-1.5 sm:mb-2 ${
+            isDark ? 'text-white' : 'text-slate-900'
+          }`}
+        >
           Account &amp; Security Settings
         </h1>
         <p className={`text-xs mb-6 sm:mb-8 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
@@ -456,118 +470,192 @@ export default function SettingsPage() {
 
         <div className="space-y-4 sm:space-y-6">
           {/* Account Overview Card */}
-          <div className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
-            isDark
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
-              : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
-          }`}>
-            <div className={`flex items-center gap-3 pb-4 border-b ${
-              isDark ? 'border-slate-800' : 'border-slate-100'
-            }`}>
-              <div className={`p-2.5 rounded-2xl ${
-                isDark ? 'bg-brand-500/20 text-brand-400' : 'bg-brand-50 text-brand-600 border border-brand-200 shadow-sm'
-              }`}>
+          <div
+            className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
+                : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
+            }`}
+          >
+            <div
+              className={`flex items-center gap-3 pb-4 border-b ${
+                isDark ? 'border-slate-800' : 'border-slate-100'
+              }`}
+            >
+              <div
+                className={`p-2.5 rounded-2xl ${
+                  isDark
+                    ? 'bg-brand-500/20 text-brand-400'
+                    : 'bg-brand-50 text-brand-600 border border-brand-200 shadow-sm'
+                }`}
+              >
                 <User className="w-5 h-5" />
               </div>
               <div>
-                <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Student Profile</h3>
-                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Identifier and membership status</p>
+                <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  Student Profile
+                </h3>
+                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Identifier and membership status
+                </p>
               </div>
             </div>
 
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-              <div className={`p-3.5 rounded-2xl border ${
-                isDark ? 'bg-slate-800/60 border-slate-700/60' : 'bg-slate-50/80 border-slate-200/80 shadow-sm'
-              }`}>
-                <span className={`block font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Username</span>
-                <span className={`text-sm font-bold mt-0.5 block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>{user?.username}</span>
+              <div
+                className={`p-3.5 rounded-2xl border ${
+                  isDark
+                    ? 'bg-slate-800/60 border-slate-700/60'
+                    : 'bg-slate-50/80 border-slate-200/80 shadow-sm'
+                }`}
+              >
+                <span className={`block font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  Username
+                </span>
+                <span
+                  className={`text-sm font-bold mt-0.5 block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
+                >
+                  {user?.username}
+                </span>
               </div>
-              <div className={`p-3.5 rounded-2xl border ${
-                isDark ? 'bg-slate-800/60 border-slate-700/60' : 'bg-slate-50/80 border-slate-200/80 shadow-sm'
-              }`}>
-                <span className={`block font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Role</span>
-                <span className={`text-sm font-bold mt-0.5 block capitalize ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>{user?.role}</span>
+              <div
+                className={`p-3.5 rounded-2xl border ${
+                  isDark
+                    ? 'bg-slate-800/60 border-slate-700/60'
+                    : 'bg-slate-50/80 border-slate-200/80 shadow-sm'
+                }`}
+              >
+                <span className={`block font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  Role
+                </span>
+                <span
+                  className={`text-sm font-bold mt-0.5 block capitalize ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
+                >
+                  {user?.role}
+                </span>
               </div>
-              <div className={`p-3.5 rounded-2xl border ${
-                isDark ? 'bg-slate-800/60 border-slate-700/60' : 'bg-slate-50/80 border-slate-200/80 shadow-sm'
-              }`}>
-                <span className={`block font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Registered Since</span>
-                <span className={`text-sm font-bold mt-0.5 block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>{formatDate(user?.createdAt)}</span>
+              <div
+                className={`p-3.5 rounded-2xl border ${
+                  isDark
+                    ? 'bg-slate-800/60 border-slate-700/60'
+                    : 'bg-slate-50/80 border-slate-200/80 shadow-sm'
+                }`}
+              >
+                <span className={`block font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  Registered Since
+                </span>
+                <span
+                  className={`text-sm font-bold mt-0.5 block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
+                >
+                  {formatDate(user?.createdAt)}
+                </span>
               </div>
             </div>
           </div>
 
           {/* Storage Information Card */}
-          <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
-            isDark
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
-              : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
-          }`}>
-            <div className={`flex items-center gap-3 pb-4 border-b ${
-              isDark ? 'border-slate-800' : 'border-slate-100'
-            }`}>
-              <div className={`p-2.5 rounded-2xl ${
-                isDark ? 'bg-brand-500/20 text-brand-400' : 'bg-brand-50 text-brand-600 border border-brand-200 shadow-sm'
-              }`}>
+          <div
+            className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
+                : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
+            }`}
+          >
+            <div
+              className={`flex items-center gap-3 pb-4 border-b ${
+                isDark ? 'border-slate-800' : 'border-slate-100'
+              }`}
+            >
+              <div
+                className={`p-2.5 rounded-2xl ${
+                  isDark
+                    ? 'bg-brand-500/20 text-brand-400'
+                    : 'bg-brand-50 text-brand-600 border border-brand-200 shadow-sm'
+                }`}
+              >
                 <HardDrive className="w-5 h-5" />
               </div>
               <div>
-                <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Storage Information</h3>
-                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Logical academic cloud quota</p>
+                <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  Storage Information
+                </h3>
+                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Logical academic cloud quota
+                </p>
               </div>
             </div>
 
             <div className="mt-4">
-              <div className={`flex justify-between text-xs font-semibold mb-2 ${
-                isDark ? 'text-slate-300' : 'text-slate-700'
-              }`}>
+              <div
+                className={`flex justify-between text-xs font-semibold mb-2 ${
+                  isDark ? 'text-slate-300' : 'text-slate-700'
+                }`}
+              >
                 <span>{formatBytes(user?.storageUsed || 0)} used</span>
                 <span>{formatBytes(user?.storageLimit || 524288000)} total limit</span>
               </div>
-              <div className={`w-full h-3 rounded-full overflow-hidden p-0.5 border ${
-                isDark ? 'bg-slate-800 border-slate-700/60' : 'bg-slate-100 border-slate-200/90'
-              }`}>
+              <div
+                className={`w-full h-3 rounded-full overflow-hidden p-0.5 border ${
+                  isDark ? 'bg-slate-800 border-slate-700/60' : 'bg-slate-100 border-slate-200/90'
+                }`}
+              >
                 <div
                   className="h-full bg-brand-600 rounded-full transition-all duration-300"
                   style={{ width: `${Math.max(percentUsed, 1)}%` }}
                 />
               </div>
               <p className={`text-xs mt-2 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                {formatBytes(Math.max(0, (user?.storageLimit || 524288000) - (user?.storageUsed || 0)))} remaining. Need a higher quota for coursework? Request your lab administrator.
+                {formatBytes(Math.max(0, (user?.storageLimit || 524288000) - (user?.storageUsed || 0)))}{' '}
+                remaining. Need a higher quota for coursework? Request your lab administrator.
               </p>
             </div>
           </div>
 
           {/* Change Password Card */}
-          <div className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
-            isDark
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
-              : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
-          }`}>
-            <div className={`flex items-center gap-3 pb-4 border-b ${
-              isDark ? 'border-slate-800' : 'border-slate-100'
-            }`}>
-              <div className={`p-2.5 rounded-2xl ${
-                isDark ? 'bg-brand-500/20 text-brand-400' : 'bg-brand-50 text-brand-600 border border-brand-200 shadow-sm'
-              }`}>
+          <div
+            className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
+                : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
+            }`}
+          >
+            <div
+              className={`flex items-center gap-3 pb-4 border-b ${
+                isDark ? 'border-slate-800' : 'border-slate-100'
+              }`}
+            >
+              <div
+                className={`p-2.5 rounded-2xl ${
+                  isDark
+                    ? 'bg-brand-500/20 text-brand-400'
+                    : 'bg-brand-50 text-brand-600 border border-brand-200 shadow-sm'
+                }`}
+              >
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Change Password</h3>
-                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Update your vault access password</p>
+                <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  Change Password
+                </h3>
+                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Update your vault access password
+                </p>
               </div>
             </div>
 
             <form onSubmit={handlePasswordChange} className="mt-4 space-y-4 max-w-md">
               <div>
-                <label className={`block text-xs font-semibold mb-1.5 ${
-                  isDark ? 'text-slate-300' : 'text-slate-700'
-                }`}>
+                <label
+                  className={`block text-xs font-semibold mb-1.5 ${
+                    isDark ? 'text-slate-300' : 'text-slate-700'
+                  }`}
+                >
                   Current Password
                 </label>
                 <input
                   type="password"
                   required
+                  aria-label="Current password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   className={`w-full px-3.5 py-2.5 text-xs rounded-xl transition-all focus:outline-none ${
@@ -579,15 +667,18 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <label className={`block text-xs font-semibold mb-1.5 ${
-                  isDark ? 'text-slate-300' : 'text-slate-700'
-                }`}>
+                <label
+                  className={`block text-xs font-semibold mb-1.5 ${
+                    isDark ? 'text-slate-300' : 'text-slate-700'
+                  }`}
+                >
                   New Password (8+ characters)
                 </label>
                 <input
                   type="password"
                   required
                   minLength={8}
+                  aria-label="New password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className={`w-full px-3.5 py-2.5 text-xs rounded-xl transition-all focus:outline-none ${
@@ -599,15 +690,18 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <label className={`block text-xs font-semibold mb-1.5 ${
-                  isDark ? 'text-slate-300' : 'text-slate-700'
-                }`}>
+                <label
+                  className={`block text-xs font-semibold mb-1.5 ${
+                    isDark ? 'text-slate-300' : 'text-slate-700'
+                  }`}
+                >
                   Confirm New Password
                 </label>
                 <input
                   type="password"
                   required
                   minLength={8}
+                  aria-label="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className={`w-full px-3.5 py-2.5 text-xs rounded-xl transition-all focus:outline-none ${
@@ -629,31 +723,46 @@ export default function SettingsPage() {
           </div>
 
           {/* Recovery Codes Card */}
-          <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
-            isDark
-              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
-              : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
-          }`}>
-            <div className={`flex items-center gap-3 pb-4 border-b ${
-              isDark ? 'border-slate-800' : 'border-slate-100'
-            }`}>
-              <div className={`p-2.5 rounded-2xl ${
-                isDark ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-50 text-amber-600 border border-amber-200 shadow-sm'
-              }`}>
+          <div
+            className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
+              isDark
+                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
+                : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
+            }`}
+          >
+            <div
+              className={`flex items-center gap-3 pb-4 border-b ${
+                isDark ? 'border-slate-800' : 'border-slate-100'
+              }`}
+            >
+              <div
+                className={`p-2.5 rounded-2xl ${
+                  isDark
+                    ? 'bg-amber-500/20 text-amber-400'
+                    : 'bg-amber-50 text-amber-600 border border-amber-200 shadow-sm'
+                }`}
+              >
                 <KeyRound className="w-5 h-5" />
               </div>
               <div>
-                <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Recovery Codes</h3>
-                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Single-use emergency password reset credentials</p>
+                <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  Recovery Codes
+                </h3>
+                <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Single-use emergency password reset credentials
+                </p>
               </div>
             </div>
 
             <div className="mt-4">
-              <p className={`text-xs leading-relaxed max-w-xl ${
-                isDark ? 'text-slate-300' : 'text-slate-600'
-              }`}>
-                If you have used your previous recovery codes or suspect they were compromised, you can generate 5 new codes.
-                Generating new codes will <strong>immediately invalidate all existing codes</strong>.
+              <p
+                className={`text-xs leading-relaxed max-w-xl ${
+                  isDark ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                If you have used your previous recovery codes or suspect they were compromised, you can
+                generate 5 new codes. Generating new codes will{' '}
+                <strong>immediately invalidate all existing codes</strong>.
               </p>
 
               {!showRegenConfirm ? (
@@ -669,12 +778,19 @@ export default function SettingsPage() {
                   Generate New Recovery Codes
                 </button>
               ) : (
-                <form onSubmit={handleRegenerateCodes} className={`mt-4 p-4 rounded-2xl max-w-md border ${
-                  isDark ? 'bg-amber-950/30 border-amber-900/60' : 'bg-amber-50/80 border-amber-200 shadow-sm'
-                }`}>
-                  <div className={`flex items-start gap-2.5 text-xs mb-3 ${
-                    isDark ? 'text-amber-200' : 'text-amber-900'
-                  }`}>
+                <form
+                  onSubmit={handleRegenerateCodes}
+                  className={`mt-4 p-4 rounded-2xl max-w-md border ${
+                    isDark
+                      ? 'bg-amber-950/30 border-amber-900/60'
+                      : 'bg-amber-50/80 border-amber-200 shadow-sm'
+                  }`}
+                >
+                  <div
+                    className={`flex items-start gap-2.5 text-xs mb-3 ${
+                      isDark ? 'text-amber-200' : 'text-amber-900'
+                    }`}
+                  >
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <span>
                       Enter your current password to invalidate old codes and generate 5 new codes:
@@ -685,6 +801,7 @@ export default function SettingsPage() {
                     type="password"
                     required
                     placeholder="Enter current password"
+                    aria-label="Current password for new recovery codes"
                     value={regenPassword}
                     onChange={(e) => setRegenPassword(e.target.value)}
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl focus:outline-none mb-3 ${
@@ -706,7 +823,9 @@ export default function SettingsPage() {
                       type="button"
                       onClick={() => setShowRegenConfirm(false)}
                       className={`text-xs font-medium px-3 py-2 rounded-xl transition-colors ${
-                        isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-200/60'
+                        isDark
+                          ? 'text-slate-300 hover:bg-slate-800'
+                          : 'text-slate-600 hover:bg-slate-200/60'
                       }`}
                     >
                       Cancel

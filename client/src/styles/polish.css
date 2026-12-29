@@ -1,0 +1,215 @@
+.welcome {
+  background: radial-gradient(ellipse at 80% 25%, #dbeafe80, transparent 48%), #f8fafc;
+}
+.dark .welcome {
+  background: radial-gradient(ellipse at 82% 30%, #102956, transparent 50%), #060d1c;
+}
+.demo-frame {
+  background: #fff;
+  border: 1px solid #ccdaed;
+  box-shadow:
+    0 25px 70px #204fb622,
+    0 3px 10px #182b4911;
+  border-radius: 20px;
+  min-width: 0;
+}
+.dark .demo-frame {
+  background: #101c30;
+  border-color: #354762;
+  box-shadow: 0 30px 80px #0005;
+}
+.welcome h1 + p + .cv-tools .cv-btn {
+  padding: 12px 18px;
+  font-size: 15px;
+}
+.lab-guide h2 {
+  font-size: clamp(22px, 3vw, 32px);
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+.xp .welcome {
+  background: transparent;
+}
+.xp .welcome > div > header,
+.xp .welcome footer {
+  color: white;
+}
+.xp .welcome main {
+  background: #ece9d8;
+}
+.xp .welcome h1 {
+  font-size: clamp(30px, 4vw, 48px);
+  color: #11326d;
+}
+.xp .welcome .lab-guide h2 {
+  font-size: 19px;
+  color: #143b80;
+}
+.xp .xp-window-dialog {
+  min-width: 0;
+}
+.xp .xp-toolbar,
+.xp .xp-menubar {
+  flex-wrap: wrap;
+  height: auto;
+}
+.xp .xp-address-input,
+.xp .xp-status-pane,
+.xp .xp-titlebar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp .xp-context-menu {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.xp [role='dialog'].recovery-sheet > div {
+  background: #ece9d8;
+  border: 3px solid #1261df;
+  border-radius: 6px;
+}
+.xp .xp-titlebar {
+  color: white;
+}
+:focus-visible {
+  outline: 3px solid #255bdc !important;
+  outline-offset: 2px;
+}
+.dark :focus-visible {
+  outline-color: #93c5fd !important;
+}
+.min-h-screen {
+  min-height: 100dvh;
+}
+[role='dialog'] {
+  max-width: 100%;
+}
+[role='dialog'].fixed > div {
+  max-height: 94dvh;
+  overflow: auto;
+  min-width: 0;
+}
+[role='dialog'] input {
+  min-width: 0;
+  max-width: 100%;
+}
+[role='dialog'] button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  nav.sticky,
+  nav.sticky > div > div {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-block: 6px;
+  }
+  .xp .xp-toolbar-btn,
+  .xp .cv-btn,
+  .xp .cv-icon,
+  .xp .xp-btn,
+  .xp .xp-button,
+  button[title] {
+    min-height: 32px;
+  }
+  .xp .xp-menubar .xp-dropdown-menu {
+    position: fixed;
+    top: auto;
+    left: 8px;
+    max-height: 50dvh;
+    overflow-y: auto;
+  }
+  .xp .xp-table-container {
+    overflow-x: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .cv-tools label.cv-field {
+    flex: 1 1 100%;
+  }
+  .welcome h1 + p + .cv-tools .cv-btn {
+    font-size: 13px;
+    padding: 10px;
+  }
+}
+nav.sticky > div > div {
+  flex-wrap: wrap;
+  min-height: 56px;
+  height: auto;
+  gap: 6px;
+  padding-block: 6px;
+}
+nav.sticky a {
+  min-width: 0;
+}
+.xp nav.sticky > div > div {
+  min-height: 0;
+}
+
+html:not(.dark) :is(.text-slate-400, .text-slate-500) {
+  color: #475569;
+}
+html:not(.dark) :is(.text-brand-400, .text-brand-500) {
+  color: #234aa0;
+}
+html:not(.dark) :is(.text-emerald-400, .text-emerald-500) {
+  color: #065f46;
+}
+html:not(.dark) .text-purple-500 {
+  color: #7132a1;
+}
+.dark :is(.text-slate-500, .text-slate-600) {
+  color: #adbed3;
+}
+.dark :is(.text-brand-500, .text-brand-600) {
+  color: #93c5fd;
+}
+.dark .text-purple-500 {
+  color: #d8b4fe;
+}
+[role='dialog'].fixed {
+  backdrop-filter: none;
+}
+[role='dialog'].fixed .bg-rose-600 {
+  background: #be123c;
+}
+html:not(.dark) [role='dialog'].fixed .bg-amber-50\/80 {
+  background: #fffbeb;
+}
+html:not(.dark) [role='dialog'].fixed .text-amber-900 {
+  color: #522209;
+}
+.xp :is(.xp-task-link, .xp-dropdown-item, .xp-context-menu-item, .xp-task-box-header) {
+  width: 100%;
+  text-align: left;
+}
+.xp .xp-task-link.opacity-50 {
+  opacity: 1;
+  color: #455470;
+}
+.xp .xp-row button,
+.xp .cv-row button:not(.cv-icon) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.xp .xp-window-dialog[role='dialog'] {
+  max-height: 94dvh;
+  overflow: auto;
+}
+.xp .xp-window-dialog button.xp-btn-control {
+  min-height: 21px;
+}

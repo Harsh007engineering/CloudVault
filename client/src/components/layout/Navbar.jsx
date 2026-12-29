@@ -1,6 +1,6 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Cloud, LogOut, Settings, ShieldCheck, HardDrive,  Menu } from 'lucide-react';
+import { Cloud, LogOut, Settings, ShieldCheck, HardDrive, Menu } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/useTheme';
 import { formatBytes } from '../../utils/formatters';
@@ -16,7 +16,12 @@ export default function Navbar({ onToggleMobileSidebar }) {
 
   const handleConfirmedLogout = async () => {
     setShowHygieneModal(false);
-    try{await logout()}catch{window.alert('Sign-out failed. Retry before leaving this computer.');return}
+    try {
+      await logout();
+    } catch {
+      window.alert('Sign-out failed. Retry before leaving this computer.');
+      return;
+    }
     navigate('/login');
   };
 
@@ -78,6 +83,7 @@ export default function Navbar({ onToggleMobileSidebar }) {
               </Link>
               {isAdmin && (
                 <Link
+                  aria-label="Admin management"
                   to="/admin"
                   className={`xp-button px-2 py-1 text-xs flex items-center gap-1 ${
                     location.pathname === '/admin' ? 'font-bold bg-[#d4d0c8]' : ''
@@ -105,7 +111,9 @@ export default function Navbar({ onToggleMobileSidebar }) {
             {/* Storage Quota */}
             <div className="hidden lg:flex items-center gap-1 px-2 py-0.5 border border-[#7f9db9] bg-white text-[11px] font-mono">
               <span>💾</span>
-              <span>{formatBytes(user?.storageUsed || 0)} / {formatBytes(user?.storageLimit || 524288000)}</span>
+              <span>
+                {formatBytes(user?.storageUsed || 0)} / {formatBytes(user?.storageLimit || 524288000)}
+              </span>
             </div>
 
             {/* User Badge */}
@@ -140,11 +148,13 @@ export default function Navbar({ onToggleMobileSidebar }) {
         onConfirmLogout={handleConfirmedLogout}
       />
 
-      <nav className={`sticky top-0 z-30 backdrop-blur-2xl border-b transition-colors shadow-sm ${
-        isDark
-          ? 'bg-slate-950/80 border-slate-800/80 text-white'
-          : 'bg-white/85 border-slate-200/90 text-slate-900 shadow-slate-100'
-      }`}>
+      <nav
+        className={`sticky top-0 z-30 backdrop-blur-2xl border-b transition-colors shadow-sm ${
+          isDark
+            ? 'bg-slate-950/80 border-slate-800/80 text-white'
+            : 'bg-white/85 border-slate-200/90 text-slate-900 shadow-slate-100'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Left Brand + Mobile Menu Button */}
@@ -169,16 +179,20 @@ export default function Navbar({ onToggleMobileSidebar }) {
                   <Cloud className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className={`text-lg font-bold tracking-tight transition-colors ${
-                    isDark ? 'text-white' : 'text-slate-900'
-                  }`}>
+                  <span
+                    className={`text-lg font-bold tracking-tight transition-colors ${
+                      isDark ? 'text-white' : 'text-slate-900'
+                    }`}
+                  >
                     Cloud<span className="text-brand-500">Vault</span>
                   </span>
-                  <span className={`hidden sm:inline-block ml-2 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
-                    isDark
-                      ? 'bg-slate-800/90 text-slate-400 border-slate-700/60'
-                      : 'bg-slate-100 text-slate-600 border-slate-200 shadow-sm'
-                  }`}>
+                  <span
+                    className={`hidden sm:inline-block ml-2 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
+                      isDark
+                        ? 'bg-slate-800/90 text-slate-400 border-slate-700/60'
+                        : 'bg-slate-100 text-slate-600 border-slate-200 shadow-sm'
+                    }`}
+                  >
                     Student Cloud
                   </span>
                 </div>
@@ -186,7 +200,7 @@ export default function Navbar({ onToggleMobileSidebar }) {
             </div>
 
             {/* User Controls & Actions */}
-            <div className="flex items-center gap-1.5 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-1 sm:gap-2">
               {/* Lab PC Safe Mode Status Indicator (Responsive on all screen widths) */}
               <Link
                 to="/security"
@@ -204,21 +218,29 @@ export default function Navbar({ onToggleMobileSidebar }) {
               </Link>
 
               {/* Storage quick status pill */}
-              <div className={`hidden lg:flex items-center gap-2 px-3 py-1.5 border rounded-xl text-xs backdrop-blur-sm transition-colors ${
-                isDark
-                  ? 'bg-slate-900/60 border-slate-700/60 text-slate-300'
-                  : 'bg-slate-100/90 border-slate-200 text-slate-800 shadow-sm'
-              }`}>
+              <div
+                className={`hidden xl:flex items-center gap-2 px-3 py-1.5 border rounded-xl text-xs backdrop-blur-sm transition-colors ${
+                  isDark
+                    ? 'bg-slate-900/60 border-slate-700/60 text-slate-300'
+                    : 'bg-slate-100/90 border-slate-200 text-slate-800 shadow-sm'
+                }`}
+              >
                 <HardDrive className={`w-3.5 h-3.5 ${isDark ? 'text-brand-400' : 'text-brand-600'}`} />
                 <span className="font-medium font-mono">
                   {formatBytes(user?.storageUsed || 0)} / {formatBytes(user?.storageLimit || 524288000)}
                 </span>
-                <div className={`w-16 h-1.5 rounded-full overflow-hidden ml-1 ${
-                  isDark ? 'bg-slate-800' : 'bg-slate-200'
-                }`}>
+                <div
+                  className={`w-16 h-1.5 rounded-full overflow-hidden ml-1 ${
+                    isDark ? 'bg-slate-800' : 'bg-slate-200'
+                  }`}
+                >
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
-                      percentUsed > 90 ? 'bg-rose-500' : percentUsed > 75 ? 'bg-amber-500' : 'bg-brand-500'
+                      percentUsed > 90
+                        ? 'bg-rose-500'
+                        : percentUsed > 75
+                          ? 'bg-amber-500'
+                          : 'bg-brand-500'
                     }`}
                     style={{ width: `${percentUsed}%` }}
                   />
@@ -228,6 +250,7 @@ export default function Navbar({ onToggleMobileSidebar }) {
               {/* Admin Link if admin */}
               {isAdmin && (
                 <Link
+                  aria-label="Admin management"
                   to="/admin"
                   className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition-all shadow-sm ${
                     location.pathname === '/admin'
@@ -260,28 +283,36 @@ export default function Navbar({ onToggleMobileSidebar }) {
               </Link>
 
               {/* Dark/Light Mode Segmented Toggle */}
-              <ThemeToggle />
+              <ThemeToggle compact />
 
               {/* Current user badge */}
-              <div className={`flex items-center gap-1.5 sm:gap-2 pl-1 sm:pl-2 sm:border-l ${
-                isDark ? 'sm:border-slate-800' : 'sm:border-slate-200'
-              }`}>
-                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border flex items-center justify-center text-[11px] sm:text-xs font-bold uppercase shadow-sm ${
-                  isDark
-                    ? 'bg-brand-900/40 border-brand-500/30 text-brand-300'
-                    : 'bg-brand-50 border-brand-200 text-brand-700'
-                }`}>
+              <div
+                className={`hidden xl:flex items-center gap-1.5 sm:gap-2 pl-1 sm:pl-2 sm:border-l ${
+                  isDark ? 'sm:border-slate-800' : 'sm:border-slate-200'
+                }`}
+              >
+                <div
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border flex items-center justify-center text-[11px] sm:text-xs font-bold uppercase shadow-sm ${
+                    isDark
+                      ? 'bg-brand-900/40 border-brand-500/30 text-brand-300'
+                      : 'bg-brand-50 border-brand-200 text-brand-700'
+                  }`}
+                >
                   {user?.username ? user.username.substring(0, 2) : 'U'}
                 </div>
                 <div className="hidden sm:block text-left">
-                  <span className={`text-xs font-semibold block leading-tight ${
-                    isDark ? 'text-slate-200' : 'text-slate-800'
-                  }`}>
+                  <span
+                    className={`text-xs font-semibold block leading-tight ${
+                      isDark ? 'text-slate-200' : 'text-slate-800'
+                    }`}
+                  >
                     {user?.username}
                   </span>
-                  <span className={`text-[10px] capitalize block leading-tight ${
-                    isDark ? 'text-slate-500' : 'text-slate-500'
-                  }`}>
+                  <span
+                    className={`text-[10px] capitalize block leading-tight ${
+                      isDark ? 'text-slate-500' : 'text-slate-500'
+                    }`}
+                  >
                     {user?.role || 'student'}
                   </span>
                 </div>

@@ -1,10 +1,11 @@
-import  { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import api from '../services/api';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [pendingSheet, setPendingSheet] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Check current session on page load
@@ -14,7 +15,7 @@ export function AuthProvider({ children }) {
       if (res.success && res.data?.user) {
         setUser({
           ...res.data.user,
-          forcePasswordChange: res.data.forcePasswordChange
+          forcePasswordChange: res.data.forcePasswordChange,
         });
       } else {
         setUser(null);
@@ -29,6 +30,11 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     refreshUser();
+    const recheck = (e) => {
+      if (e.persisted) location.reload();
+    };
+    window.addEventListener('pageshow', recheck);
+    return () => window.removeEventListener('pageshow', recheck);
   }, [refreshUser]);
 
   const login = useCallback(async (username, password) => {
@@ -36,7 +42,7 @@ export function AuthProvider({ children }) {
     if (res.success && res.data?.user) {
       setUser({
         ...res.data.user,
-        forcePasswordChange: res.data.forcePasswordChange
+        forcePasswordChange: res.data.forcePasswordChange,
       });
       return res.data;
     }
@@ -46,18 +52,16 @@ export function AuthProvider({ children }) {
   const signup = useCallback(async (username, password, confirmPassword) => {
     const res = await api.post('/auth/signup', { username, password, confirmPassword });
     if (res.success && res.data?.user) {
-      // Keep the recovery sheet mounted until explicitly acknowledged.
+      setPendingSheet(true);
+      setUser(res.data.user);
       return res.data; // Includes plaintext recoveryCodes to display ONCE!
     }
     throw new Error(res.message || 'Signup failed');
   }, []);
 
   const logout = useCallback(async () => {
-    try {
-      await api.post('/auth/logout');
-    } catch (err) {
-      throw err;
-    }
+    await api.post('/auth/logout');
+    setPendingSheet(false);
     setUser(null);
   }, []);
 
@@ -72,28 +76,29 @@ export function AuthProvider({ children }) {
       return {
         ...prev,
         storageUsed: nextUsed,
-        storageLimit: nextLimit
+        storageLimit: nextLimit,
       };
     });
   }, []);
 
-  const value = useMemo(() => ({
-    user,
-    loading,
-    login,
-    signup,
-    logout,
-    refreshUser,
-    updateStorage,
-    isAuthenticated: !!user,
-    isAdmin: user?.role === 'admin'
-  }), [user, loading, login, signup, logout, refreshUser, updateStorage]);
-
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({
+      user,
+      pendingSheet,
+      setPendingSheet,
+      loading,
+      login,
+      signup,
+      logout,
+      refreshUser,
+      updateStorage,
+      isAuthenticated: !!user,
+      isAdmin: user?.role === 'admin',
+    }),
+    [user, pendingSheet, loading, login, signup, logout, refreshUser, updateStorage]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

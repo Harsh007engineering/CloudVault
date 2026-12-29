@@ -13,7 +13,14 @@ function Queue({ onClose, onUploadSuccess, dropped = [], folderId }) {
   const [items, set] = useState(() => Array.from(dropped, make));
   const [busy, setBusy] = useState(false);
   const running = useRef(null);
-  useEffect(() => () => running.current?.abort(), []);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      running.current?.abort();
+    };
+  }, []);
   function make(file) {
     return { id: crypto.randomUUID(), file, name: file.name, mode: 'ask', state: 'Ready', percent: 0 };
   }
@@ -27,6 +34,7 @@ function Queue({ onClose, onUploadSuccess, dropped = [], folderId }) {
     setBusy(true);
     let changed = false;
     for (const item of rows) {
+      if (!mounted.current) break;
       if (item.state === 'Saved') continue;
       const controller = new AbortController();
       running.current = controller;
@@ -138,7 +146,7 @@ function Queue({ onClose, onUploadSuccess, dropped = [], folderId }) {
             </div>
           ))}
           <div className="flex justify-end gap-3">
-            <button disabled={busy} onClick={onClose} className={isXP ? 'xp-btn' : 'p-2'}>
+            <button disabled={busy} data-dismiss onClick={onClose} className={isXP ? 'xp-btn' : 'p-2'}>
               Close
             </button>
             <button

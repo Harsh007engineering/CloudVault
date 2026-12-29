@@ -3,8 +3,8 @@
    Faithfully recreates the iconic Windows XP Luna Blue desktop visual system.
    ========================================================================== */
 
-:root[data-theme="xp"],
-body[data-theme="xp"],
+:root[data-theme='xp'],
+body[data-theme='xp'],
 .xp {
   --xp-desktop-bg: #004e98;
   --xp-surface: #ece9d8;
@@ -37,9 +37,15 @@ body[data-theme="xp"],
 /* --------------------------------------------------------------------------
    Desktop Wallpaper (Classic Luna Bliss / Royal Blue)
    -------------------------------------------------------------------------- */
-body[data-theme="xp"] {
+body[data-theme='xp'] {
   background-color: #004e98 !important;
-  background-image: linear-gradient(180deg, #1f64c6 0%, #2f79e2 40%, #225ad7 60%, #1545ad 100%) !important;
+  background-image: linear-gradient(
+    180deg,
+    #1f64c6 0%,
+    #2f79e2 40%,
+    #225ad7 60%,
+    #1545ad 100%
+  ) !important;
   background-attachment: fixed;
   color: #000000 !important;
   font-family: var(--xp-font) !important;
@@ -47,16 +53,16 @@ body[data-theme="xp"] {
 }
 
 /* Hide Modern Ambient Lighting Canvas in XP Mode */
-[data-theme="xp"] .ambient-background,
-[data-theme="xp"] .mesh-gradient-canvas,
-[data-theme="xp"] .bg-dot-grid {
+[data-theme='xp'] .ambient-background,
+[data-theme='xp'] .mesh-gradient-canvas,
+[data-theme='xp'] .bg-dot-grid {
   display: none !important;
 }
 
 /* --------------------------------------------------------------------------
    Global Elements within XP Mode
    -------------------------------------------------------------------------- */
-[data-theme="xp"] * {
+[data-theme='xp'] * {
   font-family: var(--xp-font) !important;
 }
 
@@ -130,7 +136,9 @@ body[data-theme="xp"] {
   font-size: 11px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.3);
   transition: filter 0.1s ease;
   line-height: 1;
 }
@@ -298,12 +306,22 @@ body[data-theme="xp"] {
    XP Buttons (Classic Raised 3D Surface)
    -------------------------------------------------------------------------- */
 .xp-btn,
-[data-theme="xp"] button:not(.xp-btn-control):not(.xp-menu-item):not(.xp-toolbar-btn):not(.xp-tab) {
+[data-theme='xp']
+  button:not(
+    .xp-task-link,
+    .xp-task-box-header,
+    .xp-dropdown-item,
+    .xp-context-menu-item,
+    .cv-row button:not(.cv-icon)
+  ):not(.xp-btn-control):not(.xp-menu-item):not(.xp-toolbar-btn):not(.xp-tab) {
   font-family: var(--xp-font) !important;
   background: linear-gradient(180deg, #ffffff 0%, #ece9d8 15%, #e3dfd0 85%, #d4cfbe 100%) !important;
   border: 1px solid #003c74 !important;
   border-radius: 3px !important;
-  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #d4cfbe, 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #d4cfbe,
+    0 1px 2px rgba(0, 0, 0, 0.2) !important;
   color: #000000 !important;
   font-size: 11px !important;
   font-weight: normal !important;
@@ -315,14 +333,30 @@ body[data-theme="xp"] {
 }
 
 .xp-btn:hover,
-[data-theme="xp"] button:not(.xp-btn-control):not(.xp-menu-item):not(.xp-toolbar-btn):not(.xp-tab):hover {
+[data-theme='xp']
+  button:not(
+    .xp-task-link,
+    .xp-task-box-header,
+    .xp-dropdown-item,
+    .xp-context-menu-item,
+    .cv-row button:not(.cv-icon)
+  ):not(.xp-btn-control):not(.xp-menu-item):not(.xp-toolbar-btn):not(.xp-tab):hover {
   background: linear-gradient(180deg, #ffffff 0%, #fdf4d7 15%, #fedc75 85%, #fec842 100%) !important;
   border-color: #003c74 !important;
-  box-shadow: inset 1px 1px 0 #ffffff, 0 0 3px #fedc75 !important;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    0 0 3px #fedc75 !important;
 }
 
 .xp-btn:active,
-[data-theme="xp"] button:not(.xp-btn-control):not(.xp-menu-item):not(.xp-toolbar-btn):not(.xp-tab):active {
+[data-theme='xp']
+  button:not(
+    .xp-task-link,
+    .xp-task-box-header,
+    .xp-dropdown-item,
+    .xp-context-menu-item,
+    .cv-row button:not(.cv-icon)
+  ):not(.xp-btn-control):not(.xp-menu-item):not(.xp-toolbar-btn):not(.xp-tab):active {
   background: linear-gradient(180deg, #d4cfbe 0%, #e3dfd0 50%, #ece9d8 100%) !important;
   box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.35) !important;
 }
@@ -336,11 +370,11 @@ body[data-theme="xp"] {
    XP Input Fields (Sunken 3D Controls)
    -------------------------------------------------------------------------- */
 .xp-input,
-[data-theme="xp"] input[type="text"],
-[data-theme="xp"] input[type="password"],
-[data-theme="xp"] input[type="search"],
-[data-theme="xp"] textarea,
-[data-theme="xp"] select {
+[data-theme='xp'] input[type='text'],
+[data-theme='xp'] input[type='password'],
+[data-theme='xp'] input[type='search'],
+[data-theme='xp'] textarea,
+[data-theme='xp'] select {
   font-family: var(--xp-font) !important;
   background-color: #ffffff !important;
   border: 1px solid #7f9db9 !important;
@@ -352,9 +386,9 @@ body[data-theme="xp"] {
   outline: none !important;
 }
 
-[data-theme="xp"] input:focus,
-[data-theme="xp"] textarea:focus,
-[data-theme="xp"] select:focus {
+[data-theme='xp'] input:focus,
+[data-theme='xp'] textarea:focus,
+[data-theme='xp'] select:focus {
   border-color: #316ac5 !important;
 }
 
@@ -486,13 +520,7 @@ body[data-theme="xp"] {
 
 .xp-progress-fill {
   height: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    #55b44b 0px,
-    #55b44b 8px,
-    #ffffff 8px,
-    #ffffff 10px
-  );
+  background: repeating-linear-gradient(90deg, #55b44b 0px, #55b44b 8px, #ffffff 8px, #ffffff 10px);
   transition: width 0.3s ease;
 }
 
@@ -548,18 +576,18 @@ body[data-theme="xp"] {
 /* --------------------------------------------------------------------------
    XP Scrollbars
    -------------------------------------------------------------------------- */
-[data-theme="xp"] ::-webkit-scrollbar {
+[data-theme='xp'] ::-webkit-scrollbar {
   width: 16px;
   height: 16px;
 }
 
-[data-theme="xp"] ::-webkit-scrollbar-track {
+[data-theme='xp'] ::-webkit-scrollbar-track {
   background-color: #ece9d8;
   background-image: radial-gradient(#d4cfbe 15%, transparent 16%);
   background-size: 4px 4px;
 }
 
-[data-theme="xp"] ::-webkit-scrollbar-thumb {
+[data-theme='xp'] ::-webkit-scrollbar-thumb {
   background-color: #ece9d8;
   border-top: 1px solid #ffffff;
   border-left: 1px solid #ffffff;
@@ -568,11 +596,11 @@ body[data-theme="xp"] {
   border-radius: 0px;
 }
 
-[data-theme="xp"] ::-webkit-scrollbar-thumb:hover {
+[data-theme='xp'] ::-webkit-scrollbar-thumb:hover {
   background-color: #f7f6f0;
 }
 
-[data-theme="xp"] ::-webkit-scrollbar-thumb:active {
+[data-theme='xp'] ::-webkit-scrollbar-thumb:active {
   background-color: #d4cfbe;
   border-top: 1px solid #716f64;
   border-left: 1px solid #716f64;

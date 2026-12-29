@@ -1,24 +1,20 @@
 import { XPFolderIcon } from './XPIcons';
 
 export default function XPTitleBar({
-  title = "CloudVault - Academic Cloud Storage",
+  title = 'CloudVault - Academic Cloud Storage',
   icon: Icon = XPFolderIcon,
   onMinimize,
   onMaximize,
   onClose,
   isMaximized = false,
   isActive = true,
-  className = ""
+  className = '',
 }) {
   return (
     <div className={`xp-titlebar ${!isActive ? 'opacity-85' : ''} ${className}`}>
       {/* Title & Icon */}
       <div className="xp-titlebar-text">
-        {typeof Icon === 'function' ? (
-          <Icon className="w-4 h-4 shrink-0" />
-        ) : (
-          Icon
-        )}
+        {typeof Icon === 'function' ? <Icon className="w-4 h-4 shrink-0" /> : Icon}
         <span>{title}</span>
       </div>
 
@@ -40,10 +36,10 @@ export default function XPTitleBar({
             type="button"
             onClick={onMaximize}
             className="xp-btn-control xp-btn-max"
-            title={isMaximized ? "Restore Down" : "Maximize"}
-            aria-label={isMaximized ? "Restore Down" : "Maximize"}
+            title={isMaximized ? 'Restore Down' : 'Maximize'}
+            aria-label={isMaximized ? 'Restore Down' : 'Maximize'}
           >
-            <span>{isMaximized ? "❐" : "□"}</span>
+            <span>{isMaximized ? '❐' : '□'}</span>
           </button>
         )}
         {onClose && (

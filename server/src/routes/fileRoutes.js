@@ -1,12 +1,11 @@
 const express = require('express');
 const fileController = require('../controllers/fileController');
-const { authenticateUser, checkForcePasswordChange } = require('../middleware/authMiddleware');
+const { authenticateUser } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
 // All file endpoints require an authenticated session and no pending password change
 router.use(authenticateUser);
-router.use(checkForcePasswordChange);
 
 // File management routes
 router.use('/uploads', require('./uploads'));

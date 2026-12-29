@@ -1,4 +1,4 @@
-import { Sun, Moon,  } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
 
 export default function ThemeToggle({ className = '', compact = false }) {
@@ -31,9 +31,12 @@ export default function ThemeToggle({ className = '', compact = false }) {
                 ? 'text-slate-400 hover:text-white'
                 : 'text-slate-600 hover:text-slate-900'
         }`}
+        aria-pressed={theme === 'light'}
         title="Switch to Light Theme"
       >
-        <Sun className={`w-3.5 h-3.5 transition-colors ${theme === 'light' ? 'text-amber-500 fill-amber-500/20' : 'text-slate-400'}`} />
+        <Sun
+          className={`w-3.5 h-3.5 transition-colors ${theme === 'light' ? 'text-amber-500 fill-amber-500/20' : 'text-slate-400'}`}
+        />
         {!compact && <span className="hidden sm:inline text-[11px]">Light</span>}
       </button>
 
@@ -52,9 +55,12 @@ export default function ThemeToggle({ className = '', compact = false }) {
                 ? 'text-slate-400 hover:text-white'
                 : 'text-slate-600 hover:text-slate-900'
         }`}
+        aria-pressed={theme === 'dark'}
         title="Switch to Dark Theme"
       >
-        <Moon className={`w-3.5 h-3.5 transition-colors ${theme === 'dark' ? 'text-cyan-400 fill-cyan-400/20' : 'text-slate-500'}`} />
+        <Moon
+          className={`w-3.5 h-3.5 transition-colors ${theme === 'dark' ? 'text-cyan-400 fill-cyan-400/20' : 'text-slate-500'}`}
+        />
         {!compact && <span className="hidden sm:inline text-[11px]">Dark</span>}
       </button>
 
@@ -69,6 +75,7 @@ export default function ThemeToggle({ className = '', compact = false }) {
               ? 'rounded-full text-slate-400 hover:text-cyan-300'
               : 'rounded-full text-slate-600 hover:text-blue-600'
         }`}
+        aria-pressed={isXP}
         title="Switch to Windows XP Professional Theme"
       >
         <span className="text-xs">🪟</span>

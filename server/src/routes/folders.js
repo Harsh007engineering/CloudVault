@@ -25,7 +25,7 @@ router.patch('/:id', async ({ user: { _id: userId }, body, params }, res) => {
       const dest = await parent(userId, body.parentId);
       let cursor = dest;
       while (cursor) {
-        if (String(cursor) === params.id) throw problem(409, 'A folder cannot contain itself.');
+        if (folder._id.equals(cursor)) throw problem(409, 'A folder cannot contain itself.');
         cursor = (await Folder.findOne({ _id: cursor, userId })).parentId;
       }
       folder.parentId = dest;

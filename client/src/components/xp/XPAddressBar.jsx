@@ -1,13 +1,11 @@
-
 import { XPFolderIcon } from './XPIcons';
 
-export default function XPAddressBar({
-  currentPath = "CloudVault:\\My Coursework",
-  onNavigate
-}) {
+export default function XPAddressBar({ currentPath = 'CloudVault:\\My Coursework', onNavigate }) {
   return (
     <div className="xp-address-bar">
-      <span className="text-[11px] text-slate-700 select-none"><u>A</u>ddress</span>
+      <span className="text-[11px] text-slate-700 select-none">
+        <u>A</u>ddress
+      </span>
       <div className="xp-address-input">
         <XPFolderIcon className="w-3.5 h-3.5 shrink-0" />
         <span className="text-[11px] font-normal text-slate-900 select-all truncate">{currentPath}</span>

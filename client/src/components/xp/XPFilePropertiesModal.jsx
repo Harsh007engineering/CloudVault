@@ -1,20 +1,12 @@
-import  { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useState } from 'react';
 import { formatBytes, formatDate, getFileTypeMeta } from '../../utils/formatters';
 import XPTitleBar from './XPTitleBar';
-import {
-  XPDocumentIcon,
-  XPPdfIcon,
-  XPImageIcon,
-  XPCodeIcon,
-  XPArchiveIcon,
+import { XPDocumentIcon, XPPdfIcon, XPImageIcon, XPCodeIcon, XPArchiveIcon } from './XPIcons';
 
-} from './XPIcons';
-
-export default function XPFilePropertiesModal({
-  file,
-  isOpen = false,
-  onClose
-}) {
+export default function XPFilePropertiesModal({ file, isOpen = false, onClose }) {
+  const { user } = useAuth();
+  const provider = user.storageProvider === 'r2' ? 'Cloudflare R2' : 'Local development storage';
   const [activeTab, setActiveTab] = useState('general');
 
   if (!isOpen || !file) return null;
@@ -23,13 +15,17 @@ export default function XPFilePropertiesModal({
 
   const getFileIcon = () => {
     switch (meta.category) {
-      case 'code': return XPCodeIcon;
-      case 'image': return XPImageIcon;
-      case 'archive': return XPArchiveIcon;
+      case 'code':
+        return XPCodeIcon;
+      case 'image':
+        return XPImageIcon;
+      case 'archive':
+        return XPArchiveIcon;
       case 'document':
         if (file.originalName.toLowerCase().endsWith('.pdf')) return XPPdfIcon;
         return XPDocumentIcon;
-      default: return XPDocumentIcon;
+      default:
+        return XPDocumentIcon;
     }
   };
 
@@ -39,15 +35,12 @@ export default function XPFilePropertiesModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
       <div
         role="dialog"
+        aria-label="File properties"
         aria-modal="true"
         aria-labelledby="xp-prop-title"
         className="xp-window-dialog w-full max-w-md select-none animate-scale-in"
       >
-        <XPTitleBar
-          title={`${file.originalName} Properties`}
-          icon={IconComponent}
-          onClose={onClose}
-        />
+        <XPTitleBar title={`${file.originalName} Properties`} icon={IconComponent} onClose={onClose} />
 
         {/* Tab Header */}
         <div className="xp-tabs-header pt-2 px-2 bg-[#ece9d8]">
@@ -84,6 +77,7 @@ export default function XPFilePropertiesModal({
                 <input
                   type="text"
                   readOnly
+                  aria-label="File name"
                   value={file.originalName}
                   className="xp-input flex-1 font-bold bg-white"
                 />
@@ -93,7 +87,9 @@ export default function XPFilePropertiesModal({
               <div className="space-y-1.5 pb-3 border-b border-slate-300">
                 <div className="grid grid-cols-3">
                   <span className="text-slate-600">Type of file:</span>
-                  <span className="col-span-2 font-medium">{meta.category.toUpperCase()} File ({file.mimeType || 'unknown'})</span>
+                  <span className="col-span-2 font-medium">
+                    {meta.category.toUpperCase()} File ({file.mimeType || 'unknown'})
+                  </span>
                 </div>
                 <div className="grid grid-cols-3">
                   <span className="text-slate-600">Opens with:</span>
@@ -105,7 +101,7 @@ export default function XPFilePropertiesModal({
                 <div className="grid grid-cols-3">
                   <span className="text-slate-600">Location:</span>
                   <span className="col-span-2 font-mono text-[10px] text-slate-800 break-all">
-                    Cloudflare R2 / S3 Secure Object Store
+                    {provider}
                   </span>
                 </div>
                 <div className="grid grid-cols-3">
@@ -132,48 +128,20 @@ export default function XPFilePropertiesModal({
               </div>
 
               {/* Attributes check boxes */}
-              <div className="flex items-center gap-4 pt-1">
-                <span className="text-slate-600">Attributes:</span>
-                <label className="flex items-center gap-1.5 cursor-default">
-                  <input type="checkbox" defaultChecked readOnly className="accent-blue-600" />
-                  <span>Archive</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-default">
-                  <input type="checkbox" readOnly className="accent-blue-600" />
-                  <span>Read-only</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-default">
-                  <input type="checkbox" readOnly className="accent-blue-600" />
-                  <span>Hidden</span>
-                </label>
-              </div>
+              <div>Starred: {file.isStarred ? 'Yes' : 'No'}</div>
             </div>
           )}
 
           {activeTab === 'security' && (
             <div className="space-y-3">
               <div className="text-[11px] text-slate-700">
-                Group or user names:
+                Owner: <strong>{user.username}</strong>
               </div>
-              <div className="bg-white border border-[#7f9db9] p-2 space-y-1">
-                <div className="font-bold text-blue-900">STUDENTS\Authenticated User</div>
-                <div className="text-slate-600">SYSTEM\CloudVault Service</div>
-              </div>
-
-              <div className="text-[11px] text-slate-700 font-bold">
-                Permissions for Student:
-              </div>
-              <div className="bg-white border border-[#7f9db9] p-2 space-y-1 font-mono text-[10px]">
-                <div className="flex justify-between"><span>Full Control</span><span className="text-emerald-700 font-bold">Allow</span></div>
-                <div className="flex justify-between"><span>Modify</span><span className="text-emerald-700 font-bold">Allow</span></div>
-                <div className="flex justify-between"><span>Read &amp; Execute</span><span className="text-emerald-700 font-bold">Allow</span></div>
-                <div className="flex justify-between"><span>Write</span><span className="text-emerald-700 font-bold">Allow</span></div>
-                <div className="flex justify-between"><span>Special Permissions</span><span className="text-emerald-700 font-bold">Allow</span></div>
-              </div>
-
-              <div className="p-2 bg-emerald-50 border border-emerald-300 text-emerald-900 text-[10px]">
-                🔒 <strong>Lab Isolation Active:</strong> Other laboratory students on this PC cannot access this file object.
-              </div>
+              <p>
+                The owner can read, rename, move and delete this file. Share links grant read-only access
+                until revoked or expired.
+              </p>
+              <p>Open the file’s Share dialog to inspect active links and revoke access.</p>
             </div>
           )}
 
@@ -181,15 +149,13 @@ export default function XPFilePropertiesModal({
             <div className="space-y-3">
               <div className="grid grid-cols-3">
                 <span className="text-slate-600">Storage Provider:</span>
-                <span className="col-span-2 font-bold text-blue-900">Cloudflare R2 Object Store</span>
+                <span className="col-span-2 font-bold text-blue-900">{provider}</span>
               </div>
               <div className="grid grid-cols-3">
                 <span className="text-slate-600">Storage Key:</span>
-                <span className="col-span-2 font-mono text-[10px] break-all">{file.storageKey || 'users/vault/object'}</span>
-              </div>
-              <div className="grid grid-cols-3">
-                <span className="text-slate-600">Egress Fee:</span>
-                <span className="col-span-2 text-emerald-700 font-bold">$0.00 (Zero Egress Bandwidth)</span>
+                <span className="col-span-2 font-mono text-[10px] break-all">
+                  {file.storageKey || 'Unavailable'}
+                </span>
               </div>
               <div className="grid grid-cols-3">
                 <span className="text-slate-600">Cache Policy:</span>
@@ -203,23 +169,16 @@ export default function XPFilePropertiesModal({
         <div className="flex items-center justify-end gap-2 p-3 bg-[#ece9d8] border-t border-slate-300">
           <button
             type="button"
+            data-dismiss
             onClick={onClose}
             className="xp-btn xp-btn-primary min-w-[75px]"
           >
             OK
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="xp-btn min-w-[75px]"
-          >
+          <button type="button" data-dismiss onClick={onClose} className="xp-btn min-w-[75px]">
             Cancel
           </button>
-          <button
-            type="button"
-            disabled
-            className="xp-btn min-w-[75px] opacity-60"
-          >
+          <button type="button" disabled className="xp-btn min-w-[75px] opacity-60">
             Apply
           </button>
         </div>

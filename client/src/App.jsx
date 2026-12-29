@@ -4,8 +4,9 @@ import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 
 // Pages
-import SessionGuard from './components/layout/SessionGuard'
-import SharedPage from './pages/SharedPage'
+import DialogFocus from './components/common/DialogFocus';
+import SessionGuard from './components/layout/SessionGuard';
+import SharedPage from './pages/SharedPage';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
@@ -60,8 +61,8 @@ function RequireAdmin({ children }) {
 }
 
 // Route Guard: Redirect already logged-in users to Dashboard
-function PublicOnly({ children }) {
-  const { user, loading } = useAuth();
+function PublicOnly({ children, signup }) {
+  const { user, loading, pendingSheet } = useAuth();
 
   if (loading) {
     return (
@@ -74,7 +75,7 @@ function PublicOnly({ children }) {
     );
   }
 
-  if (user) {
+  if (user && !(signup && pendingSheet)) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -86,77 +87,80 @@ export default function App() {
     <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
-          <ToastProvider><SessionGuard/>
-          <Routes><Route path="/shared" element={<SharedPage/>}/>
-            {/* Public Routes */}
-            <Route path="/" element={<LandingPage />} />
-            <Route
-              path="/login"
-              element={
-                <PublicOnly>
-                  <LoginPage />
-                </PublicOnly>
-              }
-            />
-            <Route
-              path="/signup"
-              element={
-                <PublicOnly>
-                  <SignupPage />
-                </PublicOnly>
-              }
-            />
-            <Route
-              path="/forgot-password"
-              element={
-                <PublicOnly>
-                  <ForgotPasswordPage />
-                </PublicOnly>
-              }
-            />
+          <ToastProvider>
+            <DialogFocus />
+            <SessionGuard />
+            <Routes>
+              <Route path="/shared" element={<SharedPage />} />
+              {/* Public Routes */}
+              <Route path="/" element={<LandingPage />} />
+              <Route
+                path="/login"
+                element={
+                  <PublicOnly>
+                    <LoginPage />
+                  </PublicOnly>
+                }
+              />
+              <Route
+                path="/signup"
+                element={
+                  <PublicOnly signup>
+                    <SignupPage />
+                  </PublicOnly>
+                }
+              />
+              <Route
+                path="/forgot-password"
+                element={
+                  <PublicOnly>
+                    <ForgotPasswordPage />
+                  </PublicOnly>
+                }
+              />
 
-            {/* Protected Student Routes */}
-            <Route
-              path="/dashboard"
-              element={
-                <RequireAuth>
-                  <DashboardPage />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/settings"
-              element={
-                <RequireAuth>
-                  <SettingsPage />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/security"
-              element={
-                <RequireAuth>
-                  <SecurityCenterPage />
-                </RequireAuth>
-              }
-            />
+              {/* Protected Student Routes */}
+              <Route
+                path="/dashboard"
+                element={
+                  <RequireAuth>
+                    <DashboardPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <RequireAuth>
+                    <SettingsPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/security"
+                element={
+                  <RequireAuth>
+                    <SecurityCenterPage />
+                  </RequireAuth>
+                }
+              />
 
-            {/* Protected Admin Routes */}
-            <Route
-              path="/admin"
-              element={
-                <RequireAdmin>
-                  <AdminPage />
-                </RequireAdmin>
-              }
-            />
+              {/* Protected Admin Routes */}
+              <Route
+                path="/admin"
+                element={
+                  <RequireAdmin>
+                    <AdminPage />
+                  </RequireAdmin>
+                }
+              />
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </ToastProvider>
-      </AuthProvider>
-    </ThemeProvider>
-  </BrowserRouter>
-);
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </ToastProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </BrowserRouter>
+  );
 }

@@ -44,6 +44,8 @@ const fileSchema = new mongoose.Schema(
 
 // Compound indexes for fast scoped user queries
 fileSchema.index({ userId: 1, createdAt: -1 });
+fileSchema.index({ userId: 1, folderId: 1, deletedAt: 1, originalName: 1 });
+fileSchema.index({ deletedAt: 1 });
 fileSchema.index({ userId: 1, originalName: 1 });
 fileSchema.index({ userId: 1, isStarred: 1 });
 

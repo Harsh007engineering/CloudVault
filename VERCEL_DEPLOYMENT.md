@@ -1,168 +1,141 @@
-# CloudVault Vercel & Production Deployment Guide
+# CloudVault deployment checklist
 
-Deploy **CloudVault** with **₹0/month operating costs** using industry-standard free tiers:
-- **Unified All-in-One Host**: **Vercel** (Global Edge CDN + Node.js Serverless Express API)
-- **Database**: **MongoDB Atlas** (M0 Free Cluster — 512 MB metadata)
-- **Object Storage**: **Cloudflare R2** (10 GB free storage, **0 egress fees**)
+Run commands from the repository root using PowerShell and Node 24. Treat the GitHub homepage `https://cloud-vault-file-storage.vercel.app` as a candidate until the project owner verifies it. Its health URL returned 404 during local preparation. Replace that origin everywhere below if the assigned domain differs.
 
----
+## 1. Authenticate and inspect before creating resources
 
-## 🏛️ Architecture Overview: All-in-One Vercel Deployment
-
-Both the React + Vite frontend and the Express backend run seamlessly under a **single Vercel project** on the exact same domain:
-
-```text
-  [ User Browser / Lab PC ]
-             │
-             ▼ (Single Domain: https://your-cloudvault.vercel.app)
-┌──────────────────────────────────────────────────────────────┐
-│                            Vercel                            │
-│                                                              │
-│   ┌────────────────────────┐    ┌────────────────────────┐   │
-│   │   Frontend (Vite SPA)  │    │  Backend (Serverless)  │   │
-│   │   Path: /*             │    │  Path: /api/*          │   │
-│   │   Build: client/dist   │    │  Entry: api/index.js   │   │
-│   └────────────────────────┘    └───────────┬────────────┘   │
-└─────────────────────────────────────────────┼────────────────┘
-                                              │
-                                ┌─────────────┴─────────────┐
-                                │                           │
-                                ▼                           ▼
-                  ┌─────────────────────────┐ ┌─────────────────────────┐
-                  │   MongoDB Atlas (M0)    │ │      Cloudflare R2      │
-                  │ User & Metadata Store   │ │    Binary Object Store  │
-                  │ (₹0 / 512 MB)           │ │ (₹0 / 10 GB, 0 Egress)  │
-                  └─────────────────────────┘ └─────────────────────────┘
+```powershell
+npm ci
+npm run setup:env
+git check-ignore server/.env
+gh auth status
+gh auth login --web
+npx vercel login
+npx vercel whoami
+npx vercel link
+npx wrangler login
+npx wrangler whoami
+npx wrangler r2 bucket list
 ```
 
-### Key Advantages of Unified Vercel Deployment:
-1. **Single Origin (`https://your-app.vercel.app`)**: No CORS headaches or cross-origin domain mismatches.
-2. **First-Party Session Cookies (`SameSite=Lax`)**: University lab PC browsers and incognito modes that block third-party cookies work with 100% reliability.
-3. **Zero Configuration**: Vercel automatically detects the root `vercel.json`, builds the client into `client/dist`, and routes `/api/*` to the serverless Express function at `api/index.js`.
-4. **Instant Global CDN**: Static assets served from Vercel's global edge network.
+Skip login for already authenticated services. Select the existing CloudVault Vercel project at the repository root. If none exists, create one without changing DNS. Check **Settings → Domains**. Complete challenges, MFA and account selection yourself. Stop for approval before accepting billing, changing DNS, rotating credentials, removing resources or replacing existing policies.
 
-> **Note on Upload Sizes**:  
-> Vercel Serverless Functions on the free Hobby plan impose a **4.5 MB request payload limit**.  
-> If your students need to upload large files up to 25 MB directly via multipart upload, you can either upgrade Vercel or point the backend to Render (see [Alternative Split Deployment](#alternative-split-deployment-render-backend) below). For typical lab assignments, code snippets, labs, documents, spreadsheets, and compressed reports (< 4.5 MB), the unified Vercel deployment works directly.
+The local setup helper uses `crypto.randomBytes(48).toString('hex')` for each missing secret. Existing nonempty values are preserved. Keep secrets only in an ignored private `server/.env` and Vercel's encrypted secret settings. This working directory is under OneDrive. Check sync policy before adding credentials. Never print the file, include it in a support bundle or pass secrets as command arguments.
 
----
+## 2. Prepare MongoDB Atlas
 
-## 🚀 Step-by-Step Deployment: All-in-One on Vercel
+1. Sign in at [Atlas](https://cloud.mongodb.com/). Use an existing suitable replica set or an approved free cluster. Select a region near the function. Do not switch to paid capacity without approval.
+2. Give one dedicated database user `readWrite` only on the `cloudvault` database. Allow the workstation's current IP for provisioning and approved Vercel egress addresses for runtime. Avoid unrestricted network access. If fixed egress requires a paid feature, pause for approval.
+3. Choose **Connect → Drivers → Node.js**. Store the connection URI with the database name `cloudvault`, escaped credentials, TLS and retryable writes as `MONGODB_URI`. The driver supports the Atlas SRV form. A standalone MongoDB instance cannot provide the transactions required by this version.
+4. For an existing deployment, back up metadata and objects. Review accounts with `role: "admin"`. The old signup logic granted this role to the first account and to the username `admin`. Confirm each administrator independently. Promote a verified account by its specific `_id` in Atlas Data Explorer by setting `role` to `admin` and incrementing `sessionVersion`. Never grant roles based on a public signup name.
+5. Previous session documents used a different serialization format. Plan a signed-out migration window. Ensure users have recovery codes. If former files are on local disk, copy them to the private bucket at their recorded keys and verify sizes before switching providers. Missing ephemeral files cannot be recovered from metadata. Run the admin storage check before accepting uploads.
 
-### Step 1: Push Code to GitHub
-Ensure your repository is pushed to GitHub:
-```bash
-git add .
-git commit -m "Configure all-in-one Vercel deployment with serverless API"
-git push origin main
+## 3. Configure a dedicated private R2 bucket
+
+Use [Cloudflare R2](https://dash.cloudflare.com/) → **Object Storage → R2**. Keep public development URLs and public custom bucket domains disabled. Skip creation for an existing dedicated bucket. Do not overwrite existing rules without comparing and merging them first.
+
+```powershell
+npx wrangler r2 bucket create cloudvault-files
+npx wrangler r2 bucket cors list cloudvault-files
+npx wrangler r2 bucket lifecycle list cloudvault-files
+npx wrangler r2 bucket cors set cloudvault-files --file infra/r2-cors.json
+npx wrangler r2 bucket lifecycle set cloudvault-files --file infra/r2-lifecycle.json
+npx wrangler r2 bucket cors list cloudvault-files
+npx wrangler r2 bucket lifecycle list cloudvault-files
 ```
 
----
+Edit the origin array in [infra/r2-cors.json](infra/r2-cors.json) first. The Wrangler format uses lowercase `rules` and `allowed`. The [dashboard CORS editor](https://developers.cloudflare.com/r2/buckets/cors/) uses the following equivalent JSON.
 
-### Step 2: Set Up Free MongoDB Atlas Cluster
-If you haven't already:
-1. Log in to [MongoDB Atlas](https://cloud.mongodb.com).
-2. Create a free **M0 Sandbox** cluster (AWS / closest region).
-3. Under **Database Access**, create a database user (e.g., `cloudvault_admin`) and save the password.
-4. Under **Network Access**, click **Add IP Address** > select **Allow Access from Anywhere** (`0.0.0.0/0`) so Vercel's dynamic serverless IP pool can connect.
-5. In your cluster dashboard, click **Connect** > **Drivers** > copy your connection string:
-   ```text
-   mongodb+srv://<credentials>@cluster0.mongodb.net/cloudvault?retryWrites=true&w=majority
-   ```
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:5173", "https://cloud-vault-file-storage.vercel.app"],
+    "AllowedMethods": ["PUT", "GET", "HEAD"],
+    "AllowedHeaders": ["Content-Type", "Range"],
+    "ExposeHeaders": ["ETag", "Content-Length", "Content-Disposition", "Content-Range"],
+    "MaxAgeSeconds": 600
+  }
+]
+```
 
----
+Use exact origins without paths or trailing slashes. The browser sends no CloudVault cookies to R2. The SDK signs Content-Type and Content-Length. Browsers derive Content-Length from the file. Avoid transparent compression, URL rewriting or custom delivery domains on this path. See [R2 signed requests](https://developers.cloudflare.com/r2/api/s3/presigned-urls/).
 
-### Step 3: (Optional) Set Up Free Cloudflare R2 Bucket
-For persistent cloud file storage with zero egress fees:
-1. Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com) and go to **R2**.
-2. Click **Create Bucket**, name it `cloudvault-files`.
-3. Under **Manage R2 API Tokens**, click **Create API token**:
-   - Permission: **Object Read & Write**
-   - Bucket: `cloudvault-files`
-4. Note down:
-   - **Access Key ID**
-   - **Secret Access Key**
-   - **Endpoint**: `https://<account-id>.r2.cloudflarestorage.com`
+[Lifecycle policy](infra/r2-lifecycle.json) aborts incomplete multipart uploads after 86,400 seconds across the bucket and deletes `temp/` objects after 86,400 seconds. **Do not add a blanket expiry to `users/`.** Current single PUTs use UUIDs under `users/<id>/`, then copy to a different UUID after validation. MongoDB tracks these transfers. Cleanup rechecks old PUT keys after their URLs expire. The `temp/` policy covers separately prefixed temporary data only. See [R2 lifecycle rules](https://developers.cloudflare.com/r2/buckets/object-lifecycles/).
 
----
+In **R2 → Manage API tokens**, create a dedicated R2 token with **Object Read & Write → Apply to specific buckets only → cloudvault-files**. Copy the S3 Access Key ID and Secret Access Key directly into secure settings. Do not use the bearer token string or a Global API Key. Bucket management is performed separately through your authenticated CLI. The app only needs object operations and the bucket readiness/list checks.
 
-### Step 4: Import Project into Vercel
-1. Go to [vercel.com/new](https://vercel.com/new) and log in.
-2. Select your repository: **`Harsh007engineering/CloudVault`**.
-3. In the **Configure Project** screen:
-   - **Project Name**: `cloudvault` (or your preferred name)
-   - **Framework Preset**: `Vite` (or `Other`)
-   - **Root Directory**: `./` (leave as root, **do not select `client`**)
-   - **Build Command**: `npm run build` (detected automatically)
-   - **Output Directory**: `client/dist` (detected automatically via `vercel.json`)
-   - **Install Command**: `npm install` (detected automatically)
+## 4. Configure Vercel
 
-4. Expand the **Environment Variables** section and add:
+Use **Project → Settings → Environment Variables**. Store sensitive values as secrets. The following commands prompt for input if using the [Vercel CLI](https://vercel.com/docs/cli/env). Skip existing entries. Do not replace an existing secret without approval.
 
-| Key | Example Value | Description |
-| :--- | :--- | :--- |
-| `NODE_ENV` | `production` | Production environment flag |
-| `MONGODB_URI` | `mongodb+srv://<credentials>@cluster.mongodb.net/cloudvault?retryWrites=true&w=majority` | Your MongoDB Atlas connection URI |
-| `SESSION_SECRET` | `c987a2f16e45b...` *(64 random hex chars)* | Secret used to sign session cookies |
-| `SESSION_MAX_AGE` | `7200000` | Session lifetime (2 hours in ms) |
-| `STORAGE_PROVIDER` | `r2` *(or `local`)* | Storage backend (`r2` recommended) |
-| `R2_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` | Cloudflare R2 S3 API endpoint |
-| `R2_BUCKET` | `cloudvault-files` | Cloudflare R2 bucket name |
-| `R2_ACCESS_KEY_ID` | `<your-access-key-id>` | Cloudflare R2 Access Key |
-| `R2_SECRET_ACCESS_KEY` | `<your-secret-access-key>` | Cloudflare R2 Secret Access Key |
-| `R2_REGION` | `auto` | R2 Region |
+```powershell
+npx vercel env ls production
+npx vercel env add MONGODB_URI --environment production --sensitive
+npx vercel env add SESSION_SECRET --environment production --sensitive
+npx vercel env add CRON_SECRET --environment production --sensitive
+npx vercel env add R2_ACCESS_KEY_ID --environment production --sensitive
+npx vercel env add R2_SECRET_ACCESS_KEY --environment production --sensitive
+npx vercel env add CLIENT_URL --environment production --no-sensitive
+npx vercel env add STORAGE_PROVIDER --environment production --no-sensitive
+npx vercel env add R2_ENDPOINT --environment production --no-sensitive
+npx vercel env add R2_BUCKET --environment production --no-sensitive
+npx vercel env add R2_REGION --environment production --no-sensitive
+```
 
-> 💡 **Notice**: You **DO NOT** need to set `VITE_API_URL` or `CLIENT_URL`.  
-> Because both frontend and backend reside on the exact same Vercel deployment, the client automatically defaults to `/api`, creating seamless same-origin communication!
+| Name | Value |
+| --- | --- |
+| `CLIENT_URL` | Verified HTTPS app origin. Additional trusted origins must be listed individually, comma-separated. Prefer separate preview and production databases and buckets. |
+| `STORAGE_PROVIDER` | `r2` |
+| `R2_ENDPOINT` | `https://<32-hex-account-id>.r2.cloudflarestorage.com`, without bucket or trailing slash |
+| `R2_BUCKET`, `R2_REGION` | `cloudvault-files`, `auto` |
+| `MONGODB_URI`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Atlas URI and scoped S3 credentials from steps 2 and 3 |
+| `SESSION_SECRET`, `CRON_SECRET` | Two independent 48-byte random secrets, hex encoded. Keep stable across instances. |
+| `SESSION_MAX_AGE` | Optional, defaults to `1800000` ms |
+| `MAX_FILE_SIZE`, `DEFAULT_STORAGE_LIMIT` | Optional byte limits, defaults `26214400` and `524288000` |
+| `VITE_API_URL` | Optional, defaults to `/api` for the unified app |
+| `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional matched pair. Only the site key is public. |
+| `NODE_ENV`, `VERCEL` | Platform-provided production flags. For self-hosting use `NODE_ENV=production`. `PORT` defaults to 5000. `LOCAL_STORAGE_PATH` is development-only. |
 
-5. Click **Deploy**.
+The Vite build reads the R2 origin for the HTML Content Security Policy. The endpoint is public. Never prefix storage credentials or any secret with `VITE_`. Rebuild after changing the endpoint or site key. A production deployment must be served over HTTPS. Do not trust arbitrary `*.vercel.app` previews.
 
-Vercel will install dependencies, build the React SPA, package the Express serverless function at `api/index.js`, and assign your live URL (e.g., `https://cloudvault-xxx.vercel.app`).
+**Optional Turnstile.** In Cloudflare Turnstile create a Managed widget restricted to the actual app hostnames. Add the public site key and encrypted secret together, then redeploy. With local Vite use the same pair in `server/.env`. The app challenges signup, login and each recovery request and validates tokens through [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) against the configured hostname. Test all flows before requiring it for students.
 
----
+**Optional custom domain.** Obtain approval before editing DNS or buying any feature. Use Vercel's domain verification records, verify HTTPS and select Full (strict) if proxying through Cloudflare. Bypass caching for `/api/*`. Match WAF rate limits to the auth, recovery, share and upload-init paths. Test shared campus NAT addresses for false positives. Avoid caching or logging signed query strings, passwords, request bodies and share tokens.
 
-## 🧪 Post-Deployment Verification Checklist
+## 5. Verify, publish and monitor
 
-Once Vercel finishes the build:
+Set the Vercel project root to the repository root. Use Node 24, `npm ci --include=dev`, `npm run build` and `client/dist`. The API entry is `api/index.js`. Do not deploy the client folder as a second project.
 
-1. **Test API Health**:  
-   Visit `https://your-project.vercel.app/api/health` in your browser.  
-   You should see:
-   ```json
-   {
-     "success": true,
-     "message": "CloudVault API is healthy",
-     "data": {
-       "service": "CloudVault API",
-       "status": "online",
-       "database": "connected"
-     }
-   }
-   ```
+```powershell
+npm run lint
+npm run format:check
+npm test
+npm run build
+npm run test:browser
+npm audit
+git status --short --branch
+git diff --cached --name-only
+git diff --cached --check
+git ls-files -- '*/.env' '.env' 'uploads/*' '*/uploads/*' '*.pem' '*.key'
+git push -u origin refactor/cloudvault-production
+```
 
-2. **Test Frontend SPA**:  
-   Open `https://your-project.vercel.app`. The landing page should load immediately with the dark theme, light theme toggle, and Windows XP Professional mode.
+Check the outgoing commits before the push. Merge through review and the Git integration, or deploy the verified local branch explicitly with `npx vercel --prod`. Do not use both deployment paths for the same release. Production secrets must never be shared with untrusted previews. The checked-in GitHub workflow runs on push and pull request.
 
-3. **Register / Login**:  
-   - Register a new account.
-   - Verify that the cryptographic recovery codes are displayed.
-   - Confirm that the `cv.sid` session cookie is stored as `HttpOnly; SameSite=Lax; Secure`.
+For the live check, configure the ignored `server/.env` with the verified production origin as `CLIENT_URL`, the same dedicated R2 endpoint, bucket and credentials, `STORAGE_PROVIDER=r2`, and the authorized MongoDB URI. Keep the local HTTP origin out of production's API allowlist. The runner writes and removes its own temporary account and object. It does not change existing accounts or keys.
 
-4. **Upload a File**:  
-   - Upload a test document or image.
-   - Confirm it appears in your file table.
-   - Test in-browser preview and file download.
+```powershell
+$origin = 'https://cloud-vault-file-storage.vercel.app'
+Invoke-RestMethod "$origin/api/health"
+npm run smoke:r2 -- $origin
+```
 
-5. **Lab PC Signout**:  
-   - Click Sign Out.
-   - Verify the shared lab hygiene dialog appears and session data is wiped.
+Expect HTTP 200, `data.database=connected`, `data.storageProvider=r2` and `data.storageReady=true`. The smoke test exercises CORS preflight, a signed 5 MiB PUT, HEAD, signature sniffing, conditional copy, a signed GET, sample preview, removal and quota accounting. It checks the deployed health endpoint separately. Finally, in a real browser, register a test student, save the five codes privately, upload a 5–25 MiB PDF, preview, download, permanently delete, confirm the quota, and sign out. Test a reused recovery code and a revoked link. Never record credentials or signed URLs in screenshots.
 
----
+### Operations
 
-## Alternative: Split Deployment (Render Backend)
-
-If you have a requirement for uploading files larger than 4.5 MB on Vercel's free tier without using client-side presigned direct uploads, you can keep the frontend on Vercel and host the Express server on Render:
-
-1. Deploy `server/` to **Render** as a Web Service.
-2. Set `VITE_API_URL=https://cloudvault-api.onrender.com/api` on your Vercel frontend.
-3. Set `CLIENT_URL=https://your-cloudvault.vercel.app` on Render.
+- `GET /api/maintenance` accepts only a matching Bearer `CRON_SECRET`. [Vercel Cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs) invokes it daily at 03:18 UTC. Check cron logs for 401 or 5xx. On self-hosting configure an equivalent scheduler.
+- Each pass retries stale delete locks, releases expired reservations, processes queued object cleanup and purges eligible trash in bounded batches. Restore closes after 30 days. Physical deletion can lag until the next successful run. Repeat maintenance for a backlog and tune frequency only within approved plan limits.
+- The administrator storage check compares file and reservation totals and scans dedicated R2 keys older than one day. Review results before reconciliation. Repair queues orphan deletion and adjusts usage. Recovery and administrative request events retain identifiers and action names for 90 days. Large scans and account erasure may require retries within function time limits.
+- Share links are read-only. Revocation stops new requests. Issued object URLs expire in 60 seconds and cannot retract saved copies. Counts measure authorized view and download requests.
+- If probes fail, check Atlas network access and replica-set support, account endpoint, bucket scope, build-time CSP and CORS. Do not fall back to local production disk. Keep the last reviewed deployment and a backup available for rollback.

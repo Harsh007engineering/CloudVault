@@ -74,12 +74,17 @@ router.post('/', async ({ user, body }, res) => {
   if (!(await File.exists({ _id: id(fileId), userId: user._id, deletedAt: null, deleting: null })))
     throw denied();
   const token = randomBytes(32).toString('base64url');
-  await Share.create({
-    userId: user._id,
-    fileId,
-    tokenHash: digest(token),
-    passwordHash: password ? await hashPassword(password) : undefined,
-    expires: new Date(Date.now() + hours * 3600000),
+  const passwordHash = password ? await hashPassword(password) : undefined;
+  await require('../services/folders').locked(user._id, async () => {
+    if (!(await File.exists({ _id: fileId, userId: user._id, deletedAt: null, deleting: null })))
+      throw denied();
+    await Share.create({
+      userId: user._id,
+      fileId,
+      tokenHash: digest(token),
+      passwordHash,
+      expires: new Date(Date.now() + hours * 3600000),
+    });
   });
   sendSuccess(res, { token }, 'Link created', 201);
 });

@@ -1,38 +1,25 @@
-version: '3.8'
-
+# Development replica set for npm run dev on the host.
 services:
+  mongo:
+    image: mongo:8
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: ["mongo_data:/data/db"]
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'try { rs.status().ok } catch { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"localhost:27017\"}]}) }'"]
+      interval: 5s
+      timeout: 10s
+      retries: 15
   cloudvault:
+    profiles: ["production"]
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: cloudvault_app
-    restart: unless-stopped
-    ports:
-      - "5000:5000"
+      args:
+        R2_ENDPOINT: ${R2_ENDPOINT:-}
+        VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
+    env_file: server/.env
     environment:
-      - PORT=5000
-      - NODE_ENV=production
-      - MONGODB_URI=mongodb://mongo:27017/cloudvault
-      - SESSION_SECRET=cloudvault-super-secure-production-session-secret-change-me
-      - STORAGE_PROVIDER=local
-      - LOCAL_STORAGE_PATH=/data/uploads
-      - DEFAULT_STORAGE_LIMIT=524288000
-      - MAX_FILE_SIZE=26214400
-      - SESSION_MAX_AGE=1800000
-    volumes:
-      - cloudvault_uploads:/data/uploads
-    depends_on:
-      - mongo
-
-  mongo:
-    image: mongo:7-jammy
-    container_name: cloudvault_mongo
-    restart: unless-stopped
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-
+      NODE_ENV: production
+    ports: ["127.0.0.1:5000:5000"]
 volumes:
-  cloudvault_uploads:
-  mongo_data:
+  mongo_data: {}

@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { UploadCloud, Shield } from 'lucide-react';
 
 export default function GlobalDropzone({ onFilesDropped }) {
@@ -65,9 +65,7 @@ export default function GlobalDropzone({ onFilesDropped }) {
         <div className="w-20 h-20 rounded-2xl bg-brand-500/20 border border-brand-400/40 text-brand-300 flex items-center justify-center mb-6 animate-bounce">
           <UploadCloud className="w-10 h-10" />
         </div>
-        <h3 className="text-2xl font-bold tracking-tight text-white mb-2">
-          Drop Files to Upload
-        </h3>
+        <h3 className="text-2xl font-bold tracking-tight text-white mb-2">Drop Files to Upload</h3>
         <p className="text-sm text-brand-100/80 max-w-md leading-relaxed">
           Release your files anywhere to securely upload them directly to your private CloudVault
         </p>

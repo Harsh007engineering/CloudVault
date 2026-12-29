@@ -1,8 +1,8 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import XPTitleBar from './XPTitleBar';
 
 export default function XPWindow({
-  title = "CloudVault",
+  title = 'CloudVault',
   icon,
   onClose,
   onMinimize,
@@ -12,8 +12,8 @@ export default function XPWindow({
   addressBar,
   statusBar,
   children,
-  className = "",
-  style = {}
+  className = '',
+  style = {},
 }) {
   const [isMaximized, setIsMaximized] = useState(false);
 
@@ -47,9 +47,7 @@ export default function XPWindow({
       {addressBar}
 
       {/* Window Main Content Area */}
-      <div className="flex-1 flex flex-col min-h-0 bg-white overflow-hidden relative">
-        {children}
-      </div>
+      <div className="flex-1 flex flex-col min-h-0 bg-white overflow-hidden relative">{children}</div>
 
       {/* Status Bar (Optional) */}
       {statusBar}

@@ -151,7 +151,7 @@ export function useVault() {
         setDrawer(false);
         return;
       }
-      if (e.target.closest('input,textarea,select,[contenteditable]')) return;
+      if (e.target.closest('input:not([type=checkbox]),textarea,select,[contenteditable]')) return;
       if (e.key === '/') {
         e.preventDefault();
         input.current?.focus();

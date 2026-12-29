@@ -28,6 +28,15 @@ api.interceptors.request.use(async (config) => {
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
+    if (
+      [401, 403].includes(error.response?.status) &&
+      !['/auth/me', '/auth/login'].includes(error.config?.url) &&
+      error.response.data?.message?.match(
+        /session expired|authentication required|account has been disabled/i
+      )
+    ) {
+      window.location.replace('/login');
+    }
     const customError = {
       message: error.response?.data?.message || error.message || 'An unexpected error occurred',
       statusCode: error.response?.status || 500,

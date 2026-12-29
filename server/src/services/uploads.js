@@ -47,6 +47,8 @@ async function available(userId, folderId, originalName, mode) {
 }
 async function begin(userId, body) {
   const originalName = name(body.name);
+  if (body.mode !== undefined && !['keep', 'replace', 'ask'].includes(body.mode))
+    throw problem(400, 'Unknown conflict action.');
   const { size, mode } = body;
   const { ext, mimeType } = validate(originalName, body.type, size);
   const folderId = body.folderId ? id(body.folderId) : null;

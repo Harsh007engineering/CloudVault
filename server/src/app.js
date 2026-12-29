@@ -49,13 +49,28 @@ app.use(
   })
 );
 app.use('/api/health', require('./routes/healthRoutes'));
+let session;
+function authenticatedSession(req, res, next) {
+  if (require('mongoose').connection.readyState !== 1)
+    return res.status(503).json({ success: false, message: 'Database unavailable.' });
+  session ??= require('./config/session')();
+  return session(req, res, next);
+}
 app.use(
   '/api',
   express.json({
     limit: '64kb',
     type: (req) => !req.path.endsWith('/body') && req.is('application/json'),
   }),
-  require('./config/session')(),
+  (req, res, next) => {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !req.path.endsWith('/body')) {
+      req.body ??= {};
+      if (Array.isArray(req.body) || typeof req.body !== 'object')
+        return res.status(400).json({ success: false, message: 'Expected a JSON object.' });
+    }
+    next();
+  },
+  authenticatedSession,
   require('./routes'),
   notFoundHandler
 );

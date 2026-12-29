@@ -4,7 +4,9 @@ const User = require('../models/User');
 const { problem } = require('../middleware/errorHandler');
 const { id } = require('../utils/validation');
 async function parent(userId, value) {
-  if (!value) return null;
+  if (value == null || value === '') return null;
+  if (typeof value !== 'string' && !require('mongoose').isObjectIdOrHexString(value))
+    throw problem(400, 'Invalid folder.');
   if (!(await Folder.exists({ userId, _id: id(String(value)) })))
     throw problem(404, 'Folder unavailable.');
   return value;

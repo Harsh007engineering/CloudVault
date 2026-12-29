@@ -1,21 +1,5 @@
-import  { useState } from 'react';
-import {
-  ShieldCheck,
-
-  Lock,
-
-
-
-  CheckCircle2,
-
-
-  Layers,
-  FileCheck,
-  Clock,
-
-
-
-} from 'lucide-react';
+import { useState } from 'react';
+import { ShieldCheck, Lock, CheckCircle2, Layers, FileCheck, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/useTheme';
@@ -24,9 +8,9 @@ import api from '../services/api';
 import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
 import AmbientBackground from '../components/common/AmbientBackground';
-import AccountControls from '../components/layout/AccountControls'
+import AccountControls from '../components/layout/AccountControls';
 import RecoveryCodesModal from '../components/modals/RecoveryCodesModal';
-import { formatBytes,  } from '../utils/formatters';
+import { formatBytes } from '../utils/formatters';
 import XPTitleBar from '../components/xp/XPTitleBar';
 import { XPShieldIcon, XPKeyIcon, XPComputerIcon } from '../components/xp/XPIcons';
 import ThemeToggle from '../components/common/ThemeToggle';
@@ -52,7 +36,7 @@ export default function SecurityCenterPage() {
     setRegenerating(true);
     try {
       const res = await api.post('/auth/regenerate-recovery-codes', {
-        currentPassword: regenPassword
+        currentPassword: regenPassword,
       });
       if (res.success && res.data?.recoveryCodes) {
         setNewCodes(res.data.recoveryCodes);
@@ -67,9 +51,8 @@ export default function SecurityCenterPage() {
     }
   };
 
-  const recoveryCodesRemaining = typeof user?.recoveryCodesRemaining === 'number'
-    ? user.recoveryCodesRemaining
-    : 5;
+  const recoveryCodesRemaining =
+    typeof user?.recoveryCodesRemaining === 'number' ? user.recoveryCodesRemaining : 5;
 
   // Windows XP Professional Security Center
   if (isXP) {
@@ -101,9 +84,7 @@ export default function SecurityCenterPage() {
           <div className="flex flex-col md:flex-row min-h-[460px] bg-[#ece9d8]">
             {/* Left Resources Sidebar */}
             <div className="w-full md:w-56 bg-[#d6dff7] border-r border-[#ffffff] p-3 text-[11px] space-y-3">
-              <div className="font-bold text-blue-900 border-b border-slate-300 pb-1">
-                Resources
-              </div>
+              <div className="font-bold text-blue-900 border-b border-slate-300 pb-1">Resources</div>
 
               <div className="space-y-1.5">
                 <button
@@ -162,19 +143,24 @@ export default function SecurityCenterPage() {
                 <div>
                   <h2 className="text-base font-bold text-blue-950">Security Essentials</h2>
                   <p className="text-[10px] text-slate-600">
-                    Security Center helps monitor and maintain your coursework isolation settings on shared university workstations.
+                    Security Center helps monitor and maintain your coursework isolation settings on
+                    shared university workstations.
                   </p>
                 </div>
               </div>
 
               {/* Password prompt for recovery code regeneration if active */}
               {showRegenConfirm && (
-                <form onSubmit={handleRegenerateCodes} className="p-3 bg-amber-50 border border-amber-400 rounded space-y-2 animate-scale-in">
+                <form
+                  onSubmit={handleRegenerateCodes}
+                  className="p-3 bg-amber-50 border border-amber-400 rounded space-y-2 animate-scale-in"
+                >
                   <div className="font-bold text-amber-900 text-xs">
                     Regenerate 5 Cryptographic Recovery Codes:
                   </div>
                   <div className="text-[10px] text-amber-800">
-                    Enter your account password to immediately invalidate old codes and issue 5 new codes:
+                    Enter your account password to immediately invalidate old codes and issue 5 new
+                    codes:
                   </div>
                   <div className="flex items-center gap-2">
                     <input
@@ -192,18 +178,14 @@ export default function SecurityCenterPage() {
                     >
                       {regenerating ? 'Regenerating...' : 'Confirm'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowRegenConfirm(false)}
-                      className="xp-btn"
-                    >
+                    <button type="button" onClick={() => setShowRegenConfirm(false)} className="xp-btn">
                       Cancel
                     </button>
                   </div>
                 </form>
               )}
 
-              <AccountControls/>
+              <AccountControls />
               <div className="space-y-3">
                 {/* 1. Lab PC Safe Mode */}
                 <div className="bg-white border border-[#7f9db9] rounded p-3">
@@ -217,7 +199,8 @@ export default function SecurityCenterPage() {
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-600 leading-relaxed">
-                    This shared computer is treated as a public terminal. No personal Google accounts, phone numbers, or passwords are saved into browser storage.
+                    This shared computer is treated as a public terminal. No personal Google accounts,
+                    phone numbers, or passwords are saved into browser storage.
                   </p>
                 </div>
 
@@ -233,7 +216,9 @@ export default function SecurityCenterPage() {
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-600 leading-relaxed">
-                    Session keys (<code className="font-mono text-[9px] bg-slate-100 px-1">cv.sid</code>) are locked to HTTP-only cookie headers with SameSite protection. Cross-site script reading is cryptographically prevented.
+                    Session keys (<code className="font-mono text-[9px] bg-slate-100 px-1">cv.sid</code>)
+                    are locked to HTTP-only cookie headers with SameSite protection. Cross-site script
+                    reading is cryptographically prevented.
                   </p>
                 </div>
 
@@ -249,7 +234,11 @@ export default function SecurityCenterPage() {
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-600 leading-relaxed">
-                    Downloaded files and metadata are delivered with <code className="font-mono text-[9px] bg-slate-100 px-1">Cache-Control: no-store, private</code> to prevent other students from recovering coursework from the browser cache.
+                    Downloaded files and metadata are delivered with{' '}
+                    <code className="font-mono text-[9px] bg-slate-100 px-1">
+                      Cache-Control: no-store, private
+                    </code>{' '}
+                    to prevent other students from recovering coursework from the browser cache.
                   </p>
                 </div>
 
@@ -260,17 +249,20 @@ export default function SecurityCenterPage() {
                       <span className="text-sm">🔑</span>
                       <span>Cryptographic Recovery Codes</span>
                     </div>
-                    <span className={`px-2 py-0.5 border text-[10px] font-bold rounded ${
-                      recoveryCodesRemaining > 0
-                        ? 'bg-blue-100 border-blue-600 text-blue-900'
-                        : 'bg-red-100 border-red-600 text-red-900'
-                    }`}>
+                    <span
+                      className={`px-2 py-0.5 border text-[10px] font-bold rounded ${
+                        recoveryCodesRemaining > 0
+                          ? 'bg-blue-100 border-blue-600 text-blue-900'
+                          : 'bg-red-100 border-red-600 text-red-900'
+                      }`}
+                    >
                       {recoveryCodesRemaining} Remaining
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[10px] text-slate-600 leading-relaxed">
-                      Single-use cryptographic recovery keys allow emergency password reset without exposing an email address.
+                      Single-use cryptographic recovery keys allow emergency password reset without
+                      exposing an email address.
                     </p>
                     <button
                       type="button"
@@ -301,9 +293,11 @@ export default function SecurityCenterPage() {
   }
 
   return (
-    <div className={`min-h-screen ${
-      isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
-    } flex flex-col antialiased transition-colors relative selection:bg-brand-500 selection:text-white`}>
+    <div
+      className={`min-h-screen ${
+        isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
+      } flex flex-col antialiased transition-colors relative selection:bg-brand-500 selection:text-white`}
+    >
       <AmbientBackground isDark={isDark} />
 
       {/* Navbar with mobile drawer toggle */}
@@ -330,44 +324,56 @@ export default function SecurityCenterPage() {
         {/* Main Content Area */}
         <main className="flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10 min-w-0">
           {/* Header */}
-          <div className={`pb-5 sm:pb-6 border-b ${isDark ? 'border-slate-800' : 'border-slate-200/90'}`}>
+          <div
+            className={`pb-5 sm:pb-6 border-b ${isDark ? 'border-slate-800' : 'border-slate-200/90'}`}
+          >
             <div className="flex items-center gap-2.5">
-              <div className={`p-2 sm:p-2.5 rounded-2xl ${
-                isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-              }`}>
+              <div
+                className={`p-2 sm:p-2.5 rounded-2xl ${
+                  isDark
+                    ? 'bg-emerald-500/20 text-emerald-400'
+                    : 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                }`}
+              >
                 <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className={`text-xl sm:text-2xl font-extrabold tracking-tight ${
-                    isDark ? 'text-white' : 'text-slate-900'
-                  }`}>
+                  <h1
+                    className={`text-xl sm:text-2xl font-extrabold tracking-tight ${
+                      isDark ? 'text-white' : 'text-slate-900'
+                    }`}
+                  >
                     Security Center
                   </h1>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${
-                    isDark
-                      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/80'
-                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-sm'
-                  }`}>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${
+                      isDark
+                        ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/80'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-sm'
+                    }`}
+                  >
                     Lab Safe Active
                   </span>
                 </div>
                 <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                  Verification of session protection, cache security, and cryptographic account recovery for shared university lab PCs.
+                  Verification of session protection, cache security, and cryptographic account recovery
+                  for shared university lab PCs.
                 </p>
               </div>
             </div>
           </div>
 
-          <AccountControls/>
+          <AccountControls />
           <div className="mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-
             {/* 1. Lab PC Safe Mode Status Card */}
-            <div className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
-              isDark
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
-                : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
-            }`}>
+            <div
+              className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-xl border transition-all ${
+                isDark
+                  ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
+                  : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
+              }`}
+            >
               <div className="flex items-center justify-between pb-4 border-b border-slate-500/10 mb-5">
                 <div className="flex items-center gap-2.5">
                   <span className="text-xl">🛡</span>
@@ -390,11 +396,15 @@ export default function SecurityCenterPage() {
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
                   <div>
-                    <span className={`font-semibold block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                    <span
+                      className={`font-semibold block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
+                    >
                       No Persistent Credentials
                     </span>
                     <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Session keys are transmitted via HTTP-only cookies (<code className="font-mono text-[10px]">cv.sid</code>) and never saved to localStorage or exposed to third-party scripts.
+                      Session keys are transmitted via HTTP-only cookies (
+                      <code className="font-mono text-[10px]">cv.sid</code>) and never saved to
+                      localStorage or exposed to third-party scripts.
                     </span>
                   </div>
                 </div>
@@ -402,11 +412,15 @@ export default function SecurityCenterPage() {
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
                   <div>
-                    <span className={`font-semibold block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                    <span
+                      className={`font-semibold block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
+                    >
                       Cache Protection Hardening
                     </span>
                     <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      API responses and downloads enforce <code className="font-mono text-[10px]">Cache-Control: no-store, private</code>, preventing subsequent lab students from retrieving cached coursework.
+                      API responses and downloads enforce{' '}
+                      <code className="font-mono text-[10px]">Cache-Control: no-store, private</code>,
+                      preventing subsequent lab students from retrieving cached coursework.
                     </span>
                   </div>
                 </div>
@@ -414,11 +428,14 @@ export default function SecurityCenterPage() {
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
                   <div>
-                    <span className={`font-semibold block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                    <span
+                      className={`font-semibold block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
+                    >
                       Zero Personal Account Attachment
                     </span>
                     <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      No personal Gmail, Microsoft accounts, or phone numbers required. Your personal life remains completely unlinked from university hardware.
+                      No personal Gmail, Microsoft accounts, or phone numbers required. Your personal
+                      life remains completely unlinked from university hardware.
                     </span>
                   </div>
                 </div>
@@ -426,11 +443,15 @@ export default function SecurityCenterPage() {
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
                   <div>
-                    <span className={`font-semibold block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                    <span
+                      className={`font-semibold block ${isDark ? 'text-slate-200' : 'text-slate-800'}`}
+                    >
                       Download Cleanup Reminder
                     </span>
                     <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Automatic sign-out hygiene prompts remind you to empty the lab PC's public <code className="font-mono text-[10px]">Downloads</code> folder before leaving the workstation.
+                      Automatic sign-out hygiene prompts remind you to empty the lab PC's public{' '}
+                      <code className="font-mono text-[10px]">Downloads</code> folder before leaving the
+                      workstation.
                     </span>
                   </div>
                 </div>
@@ -438,11 +459,13 @@ export default function SecurityCenterPage() {
             </div>
 
             {/* 2. Account Protection Card */}
-            <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
-              isDark
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
-                : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
-            }`}>
+            <div
+              className={`rounded-3xl p-6 backdrop-blur-xl border transition-all ${
+                isDark
+                  ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
+                  : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
+              }`}
+            >
               <div className="flex items-center justify-between pb-4 border-b border-slate-500/10 mb-5">
                 <div className="flex items-center gap-2.5">
                   <span className="text-xl">🔐</span>
@@ -469,7 +492,9 @@ export default function SecurityCenterPage() {
                 </div>
 
                 <div className="flex items-center justify-between py-2 border-b border-slate-500/10">
-                  <span className={isDark ? 'text-slate-400' : 'text-slate-600'}>Password Encryption</span>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-600'}>
+                    Password Encryption
+                  </span>
                   <span className="flex items-center gap-1.5 font-medium text-emerald-500">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Salted Bcrypt Hash (Active)</span>
@@ -491,11 +516,13 @@ export default function SecurityCenterPage() {
             </div>
 
             {/* 3. Cryptographic Recovery Codes Card */}
-            <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all md:col-span-2 ${
-              isDark
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
-                : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
-            }`}>
+            <div
+              className={`rounded-3xl p-6 backdrop-blur-xl border transition-all md:col-span-2 ${
+                isDark
+                  ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
+                  : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
+              }`}
+            >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-500/10 mb-5">
                 <div className="flex items-center gap-2.5">
                   <span className="text-xl">🔑</span>
@@ -504,17 +531,20 @@ export default function SecurityCenterPage() {
                       Recovery Codes (Backup Key)
                     </h3>
                     <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Single-use cryptographic keys used to regain account access if you forget your password
+                      Single-use cryptographic keys used to regain account access if you forget your
+                      password
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                    recoveryCodesRemaining > 0
-                      ? 'bg-brand-500/10 text-brand-400 border-brand-500/30'
-                      : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
-                  }`}>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                      recoveryCodesRemaining > 0
+                        ? 'bg-brand-500/10 text-brand-400 border-brand-500/30'
+                        : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                    }`}
+                  >
                     {recoveryCodesRemaining} remaining
                   </span>
 
@@ -528,19 +558,25 @@ export default function SecurityCenterPage() {
               </div>
 
               <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                Because CloudVault is intentionally designed with <strong>no email collection</strong>, recovery codes are the only cryptographic mechanism to reset your password if forgotten. Keep them saved in your personal physical notebook or private password manager.
+                Because CloudVault is intentionally designed with <strong>no email collection</strong>,
+                recovery codes are the only cryptographic mechanism to reset your password if forgotten.
+                Keep them saved in your personal physical notebook or private password manager.
               </p>
 
               {/* Password prompt for code regeneration */}
               {showRegenConfirm && (
-                <form onSubmit={handleRegenerateCodes} className={`mt-5 p-4 rounded-2xl border animate-scale-in ${
-                  isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
-                }`}>
+                <form
+                  onSubmit={handleRegenerateCodes}
+                  className={`mt-5 p-4 rounded-2xl border animate-scale-in ${
+                    isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
+                  }`}
+                >
                   <h4 className={`text-xs font-bold mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
                     Confirm Password to Regenerate Codes
                   </h4>
                   <p className={`text-[11px] mb-3 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    Generating 5 new codes will immediately invalidate all previously issued recovery codes.
+                    Generating 5 new codes will immediately invalidate all previously issued recovery
+                    codes.
                   </p>
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                     <input
@@ -570,7 +606,9 @@ export default function SecurityCenterPage() {
                           setRegenPassword('');
                         }}
                         className={`px-3 py-2 rounded-xl text-xs font-medium border ${
-                          isDark ? 'border-slate-800 text-slate-400 hover:text-white' : 'border-slate-200 text-slate-600 hover:text-slate-900'
+                          isDark
+                            ? 'border-slate-800 text-slate-400 hover:text-white'
+                            : 'border-slate-200 text-slate-600 hover:text-slate-900'
                         }`}
                       >
                         Cancel
@@ -582,11 +620,13 @@ export default function SecurityCenterPage() {
             </div>
 
             {/* 4. Session Security Details Card */}
-            <div className={`rounded-3xl p-6 backdrop-blur-xl border transition-all md:col-span-2 ${
-              isDark
-                ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
-                : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
-            }`}>
+            <div
+              className={`rounded-3xl p-6 backdrop-blur-xl border transition-all md:col-span-2 ${
+                isDark
+                  ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'
+                  : 'bg-white/90 border-slate-200/90 shadow-xl shadow-slate-200/50 ring-1 ring-slate-900/5'
+              }`}
+            >
               <div className="flex items-center gap-2.5 pb-4 border-b border-slate-500/10 mb-4">
                 <span className="text-xl">💻</span>
                 <div>
@@ -600,44 +640,50 @@ export default function SecurityCenterPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div className={`p-4 rounded-2xl border ${
-                  isDark ? 'bg-slate-950/40 border-slate-800/70' : 'bg-slate-50/70 border-slate-200'
-                }`}>
+                <div
+                  className={`p-4 rounded-2xl border ${
+                    isDark ? 'bg-slate-950/40 border-slate-800/70' : 'bg-slate-50/70 border-slate-200'
+                  }`}
+                >
                   <div className="font-bold mb-1 flex items-center gap-1.5 text-brand-500">
                     <Layers className="w-3.5 h-3.5" />
                     <span>Cookie Type</span>
                   </div>
-                  <div className="font-mono text-[11px] text-slate-300 dark:text-slate-300">
+                  <div className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
                     HTTP-Only, SameSite
                   </div>
                   <div className={`text-[10px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
-                    Inaccessible to JavaScript; protected against XSS session theft.
+                    Page scripts cannot read the session cookie.
                   </div>
                 </div>
 
-                <div className={`p-4 rounded-2xl border ${
-                  isDark ? 'bg-slate-950/40 border-slate-800/70' : 'bg-slate-50/70 border-slate-200'
-                }`}>
+                <div
+                  className={`p-4 rounded-2xl border ${
+                    isDark ? 'bg-slate-950/40 border-slate-800/70' : 'bg-slate-50/70 border-slate-200'
+                  }`}
+                >
                   <div className="font-bold mb-1 flex items-center gap-1.5 text-emerald-500">
                     <FileCheck className="w-3.5 h-3.5" />
                     <span>Session Storage</span>
                   </div>
-                  <div className="font-mono text-[11px] text-slate-300 dark:text-slate-300">
+                  <div className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
                     Server MongoDB Store
                   </div>
                   <div className={`text-[10px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
-                    Session state lives on server; destroyed immediately on logout.
+                    Signing out destroys the server session.
                   </div>
                 </div>
 
-                <div className={`p-4 rounded-2xl border ${
-                  isDark ? 'bg-slate-950/40 border-slate-800/70' : 'bg-slate-50/70 border-slate-200'
-                }`}>
+                <div
+                  className={`p-4 rounded-2xl border ${
+                    isDark ? 'bg-slate-950/40 border-slate-800/70' : 'bg-slate-50/70 border-slate-200'
+                  }`}
+                >
                   <div className="font-bold mb-1 flex items-center gap-1.5 text-purple-500">
                     <Clock className="w-3.5 h-3.5" />
                     <span>Session Lifecycle</span>
                   </div>
-                  <div className="font-mono text-[11px] text-slate-300 dark:text-slate-300">
+                  <div className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
                     Rolling TTL Expiry
                   </div>
                   <div className={`text-[10px] mt-1 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
@@ -646,7 +692,6 @@ export default function SecurityCenterPage() {
                 </div>
               </div>
             </div>
-
           </div>
         </main>
       </div>

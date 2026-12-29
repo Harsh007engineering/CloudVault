@@ -35,15 +35,14 @@ const generateRecoveryCodes = (count = 5) => {
   const codes = [];
 
   for (let i = 0; i < count; i++) {
-    const bytes = crypto.randomBytes(8);
     let part1 = '';
     let part2 = '';
 
     for (let j = 0; j < 4; j++) {
-      part1 += chars[bytes[j] % chars.length];
+      part1 += chars[crypto.randomInt(chars.length)];
     }
     for (let j = 4; j < 8; j++) {
-      part2 += chars[bytes[j] % chars.length];
+      part2 += chars[crypto.randomInt(chars.length)];
     }
 
     codes.push(`${part1}-${part2}`);

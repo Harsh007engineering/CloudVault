@@ -11,7 +11,7 @@ const configureSession = () => {
     rolling: true,
     proxy: config.isProduction, // Respect reverse proxy TLS termination headers
     store: (configureSession.store = MongoStore.create({
-      mongoUrl: config.mongodbUri,
+      client: require('mongoose').connection.getClient(),
       collectionName: 'sessions',
       stringify: false,
       ttl: config.sessionMaxAge / 1000,

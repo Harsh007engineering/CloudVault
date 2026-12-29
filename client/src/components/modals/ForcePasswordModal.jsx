@@ -1,4 +1,4 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Lock, ShieldAlert } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -17,7 +17,12 @@ export default function ForcePasswordModal({ isOpen }) {
 
   if (isXP) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm animate-fade-in font-sans select-none">
+      <div
+        role="dialog"
+        aria-label="Change password"
+        aria-modal="true"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm animate-fade-in font-sans select-none"
+      >
         <div className="xp-window-dialog w-full max-w-sm animate-scale-in">
           {/* XP Titlebar */}
           <div className="xp-titlebar">
@@ -36,14 +41,20 @@ export default function ForcePasswordModal({ isOpen }) {
             <span className="text-2xl">🔐</span>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-4 bg-[#ece9d8] text-[11px] text-slate-900 space-y-3">
+          <form
+            onSubmit={handleSubmit}
+            className="p-4 bg-[#ece9d8] text-[11px] text-slate-900 space-y-3"
+          >
             <p className="leading-normal">
-              You have logged on with a temporary password. You must enter a new permanent password to access your vault files.
+              You have logged on with a temporary password. You must enter a new permanent password to
+              access your vault files.
             </p>
 
             <div className="space-y-2">
               <div>
-                <label className="block font-bold mb-1"><u>N</u>ew Password:</label>
+                <label className="block font-bold mb-1">
+                  <u>N</u>ew Password:
+                </label>
                 <input
                   type="password"
                   value={newPassword}
@@ -56,7 +67,9 @@ export default function ForcePasswordModal({ isOpen }) {
               </div>
 
               <div>
-                <label className="block font-bold mb-1"><u>C</u>onfirm New Password:</label>
+                <label className="block font-bold mb-1">
+                  <u>C</u>onfirm New Password:
+                </label>
                 <input
                   type="password"
                   value={confirmPassword}
@@ -99,7 +112,7 @@ export default function ForcePasswordModal({ isOpen }) {
     try {
       const res = await api.post('/auth/change-password', {
         newPassword,
-        confirmPassword
+        confirmPassword,
       });
 
       if (res.success) {
@@ -111,38 +124,64 @@ export default function ForcePasswordModal({ isOpen }) {
     } finally {
       setSaving(false);
     }
-  };
+  }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-      <div className={`rounded-2xl sm:rounded-3xl shadow-2xl max-w-md w-full p-4 sm:p-7 border transition-all animate-scale-in backdrop-blur-2xl ${
-        isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-white/95 border-slate-200 shadow-slate-300/50'
-      }`}>
-        <div className={`flex items-center gap-3 pb-3 border-b ${
-          isDark ? 'border-slate-800' : 'border-slate-100'
-        }`}>
-          <div className={`p-2.5 rounded-2xl ${
-            isDark ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-50 text-amber-600 border border-amber-200'
-          }`}>
+    <div
+      role="dialog"
+      aria-label="Change password"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in"
+    >
+      <div
+        className={`rounded-2xl sm:rounded-3xl shadow-2xl max-w-md w-full p-4 sm:p-7 border transition-all animate-scale-in backdrop-blur-2xl ${
+          isDark
+            ? 'bg-slate-900/90 border-slate-800'
+            : 'bg-white/95 border-slate-200 shadow-slate-300/50'
+        }`}
+      >
+        <div
+          className={`flex items-center gap-3 pb-3 border-b ${
+            isDark ? 'border-slate-800' : 'border-slate-100'
+          }`}
+        >
+          <div
+            className={`p-2.5 rounded-2xl ${
+              isDark
+                ? 'bg-amber-500/20 text-amber-400'
+                : 'bg-amber-50 text-amber-600 border border-amber-200'
+            }`}
+          >
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Change Temporary Password</h3>
-            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Security requirement</p>
+            <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              Change Temporary Password
+            </h3>
+            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              Security requirement
+            </p>
           </div>
         </div>
 
-        <div className={`mt-4 p-3.5 rounded-2xl border text-xs leading-relaxed ${
-          isDark ? 'bg-amber-950/30 border-amber-900/60 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900'
-        }`}>
-          You have logged in with a temporary password generated by your administrator. You must set a permanent private password to access your vault files.
+        <div
+          className={`mt-4 p-3.5 rounded-2xl border text-xs leading-relaxed ${
+            isDark
+              ? 'bg-amber-950/30 border-amber-900/60 text-amber-200'
+              : 'bg-amber-50 border-amber-200 text-amber-900'
+          }`}
+        >
+          You have logged in with a temporary password generated by your administrator. You must set a
+          permanent private password to access your vault files.
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div>
-            <label className={`block text-xs font-semibold mb-1 ${
-              isDark ? 'text-slate-300' : 'text-slate-700'
-            }`}>
+            <label
+              className={`block text-xs font-semibold mb-1 ${
+                isDark ? 'text-slate-300' : 'text-slate-700'
+              }`}
+            >
               New Password
             </label>
             <input
@@ -161,9 +200,11 @@ export default function ForcePasswordModal({ isOpen }) {
           </div>
 
           <div>
-            <label className={`block text-xs font-semibold mb-1 ${
-              isDark ? 'text-slate-300' : 'text-slate-700'
-            }`}>
+            <label
+              className={`block text-xs font-semibold mb-1 ${
+                isDark ? 'text-slate-300' : 'text-slate-700'
+              }`}
+            >
               Confirm New Password
             </label>
             <input

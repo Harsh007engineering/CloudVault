@@ -316,6 +316,64 @@ test('admin pagination, status, quota bounds, temporary password and forced chan
   await b.get('/api/files').expect(200);
   await a.get('/api/admin/events').expect(200);
 });
+test('a reservation that expires is swept with its object and releases quota once', async () => {
+  const before = await used();
+  const r = await init('abandoned.txt').expect(201);
+  const key = put(r);
+  const uploadId = r.body.data.uploadId;
+  await b.post('/api/files/uploads/' + uploadId + '/complete').expect(409);
+  await require('../src/models/Upload').updateOne({ _id: uploadId }, { expires: new Date(0) });
+  await require('../src/services/uploads').expire();
+  assert.equal(await used(), before);
+  assert.equal(objects.has(key), false);
+  await complete(uploadId).expect(409);
+  await agent().get('/api/maintenance').expect(401);
+});
+test('failed promotion preserves the original and releases reserved bytes', async () => {
+  const first = await upload('keep.txt');
+  const before = await used();
+  const r = await init('keep.txt', 3, { mode: 'replace' }).expect(201);
+  const key = put(r);
+  const promote = storage.promote;
+  storage.promote = async () => {
+    throw Error('internal service error');
+  };
+  try {
+    const res = await complete(r.body.data.uploadId).expect(500);
+    assert.doesNotMatch(JSON.stringify(res.body), /internal service error|stack/i);
+  } finally {
+    storage.promote = promote;
+  }
+  assert.equal(objects.has(key), false);
+  assert.equal(await used(), before);
+  assert.ok(await File.exists({ _id: first._id }));
+});
+test('production rejects weak secrets, local disk, incomplete R2 and untrusted endpoints', () => {
+  const { spawnSync } = require('node:child_process');
+  for (const [override, reason] of [
+    [{ SESSION_SECRET: 'short' }, 'SESSION_SECRET'],
+    [{ VERCEL: '1', NODE_ENV: 'development', STORAGE_PROVIDER: 'local' }, 'STORAGE_PROVIDER'],
+    [{ R2_SECRET_ACCESS_KEY: '' }, 'Invalid R2 configuration'],
+    [{ R2_ENDPOINT: 'https://untrusted.invalid' }, 'Invalid R2 configuration'],
+  ]) {
+    const run = spawnSync(process.execPath, ['-e', "require('./src/services/storage/storageService')"], {
+      cwd: require('node:path').resolve(__dirname, '..'),
+      encoding: 'utf8',
+      env: { ...process.env, NODE_ENV: 'production', CLIENT_URL: 'https://example.edu', ...override },
+    });
+    assert.notEqual(run.status, 0);
+    assert.ok(run.stderr.includes(reason));
+  }
+});
+test('recovery rate limit ignores the old client bypass header', async () => {
+  await mongoose.model('Counter').deleteMany({});
+  for (let i = 0; i < 13; i++)
+    await agent()
+      .post('/api/auth/forgot-password')
+      .set('X-Test-Suite', 'cloudvault-test')
+      .send({ username: 'nobody' })
+      .expect(i === 12 ? 429 : 200);
+});
 test('quota reconciliation includes outstanding reservations, account export and erasure', async () => {
   const r = await init('pending.txt').expect(201);
   const expected = await used();

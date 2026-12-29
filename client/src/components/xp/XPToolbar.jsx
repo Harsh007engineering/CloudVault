@@ -8,9 +8,8 @@ import {
   RefreshCw,
   LayoutGrid,
   List,
-  ShieldCheck
+  ShieldCheck,
 } from 'lucide-react';
-
 
 export default function XPToolbar({
   onBack,
@@ -23,40 +22,25 @@ export default function XPToolbar({
   isRefreshing = false,
   onFocusSearch,
   viewMode = 'list',
-  onToggleViewMode
+  onToggleViewMode,
 }) {
   return (
     <div className="xp-toolbar">
       {/* Navigation Buttons */}
-      <button
-        type="button"
-        onClick={onBack}
-        className="xp-toolbar-btn"
-        title="Back"
-      >
+      <button type="button" onClick={onBack} className="xp-toolbar-btn" title="Back">
         <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center text-white shadow-sm">
           <ArrowLeft className="w-3.5 h-3.5" />
         </div>
         <span className="hidden sm:inline">Back</span>
       </button>
 
-      <button
-        type="button"
-        onClick={onForward}
-        className="xp-toolbar-btn opacity-60"
-        title="Forward"
-      >
+      <button type="button" onClick={onForward} className="xp-toolbar-btn opacity-60" title="Forward">
         <div className="w-5 h-5 rounded-full bg-slate-400 flex items-center justify-center text-white">
           <ArrowRight className="w-3.5 h-3.5" />
         </div>
       </button>
 
-      <button
-        type="button"
-        onClick={onUp}
-        className="xp-toolbar-btn"
-        title="Up to root"
-      >
+      <button type="button" onClick={onUp} className="xp-toolbar-btn" title="Up to root">
         <div className="w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center text-white">
           <ArrowUp className="w-3.5 h-3.5" />
         </div>
@@ -65,12 +49,7 @@ export default function XPToolbar({
       <div className="xp-toolbar-divider" />
 
       {/* Search */}
-      <button
-        type="button"
-        onClick={onFocusSearch}
-        className="xp-toolbar-btn"
-        title="Search files"
-      >
+      <button type="button" onClick={onFocusSearch} className="xp-toolbar-btn" title="Search files">
         <Search className="w-4 h-4 text-blue-700" />
         <span>Search</span>
       </button>
@@ -80,7 +59,7 @@ export default function XPToolbar({
         type="button"
         onClick={() => onToggleViewMode && onToggleViewMode(viewMode === 'list' ? 'grid' : 'list')}
         className="xp-toolbar-btn"
-        title={viewMode === 'list' ? "Switch to Tiles View" : "Switch to Details View"}
+        title={viewMode === 'list' ? 'Switch to Tiles View' : 'Switch to Details View'}
       >
         {viewMode === 'list' ? (
           <>
@@ -121,12 +100,7 @@ export default function XPToolbar({
       </button>
 
       {/* Refresh */}
-      <button
-        type="button"
-        onClick={onRefresh}
-        className="xp-toolbar-btn"
-        title="Refresh files list"
-      >
+      <button type="button" onClick={onRefresh} className="xp-toolbar-btn" title="Refresh files list">
         <RefreshCw className={`w-3.5 h-3.5 text-slate-700 ${isRefreshing ? 'animate-spin' : ''}`} />
       </button>
 

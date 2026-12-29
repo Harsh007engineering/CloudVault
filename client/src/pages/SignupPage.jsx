@@ -1,6 +1,6 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Cloud, Lock, User, ArrowRight,  AlertCircle,  KeyRound,  } from 'lucide-react';
+import { Cloud, Lock, User, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/useTheme';
 import RecoveryCodesModal from '../components/modals/RecoveryCodesModal';
@@ -14,7 +14,7 @@ export default function SignupPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [recoveryCodes, setRecoveryCodes] = useState(null);
-  const { signup,refreshUser } = useAuth();
+  const { signup, setPendingSheet } = useAuth();
   const { isDark, isXP } = useTheme();
   const navigate = useNavigate();
 
@@ -65,7 +65,7 @@ export default function SignupPage() {
   };
 
   const handleModalClose = async () => {
-    await refreshUser()
+    setPendingSheet(false);
     navigate('/dashboard');
   };
 
@@ -74,12 +74,7 @@ export default function SignupPage() {
     return (
       <div className="min-h-screen bg-[#004e98] flex flex-col justify-center items-center p-2 sm:p-4 relative font-sans select-none">
         {/* Recovery Codes Presentation Modal */}
-        {recoveryCodes && (
-          <RecoveryCodesModal
-            codes={recoveryCodes}
-            onClose={handleModalClose}
-          />
-        )}
+        {recoveryCodes && <RecoveryCodesModal codes={recoveryCodes} onClose={handleModalClose} />}
 
         {/* Top right theme toggle */}
         <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20">
@@ -112,7 +107,9 @@ export default function SignupPage() {
               <div className="sm:w-44 bg-gradient-to-b from-[#003c74] via-[#165096] to-[#002850] p-3 sm:p-4 text-white flex flex-col justify-between border-b sm:border-b-0 sm:border-r border-[#0a2f85]">
                 <div>
                   <div className="text-2xl sm:text-3xl mb-2 sm:mb-3">☁️</div>
-                  <div className="text-xs sm:text-sm font-bold leading-tight">Welcome to the CloudVault Setup Wizard</div>
+                  <div className="text-xs sm:text-sm font-bold leading-tight">
+                    Welcome to the CloudVault Setup Wizard
+                  </div>
                   <div className="text-[10px] text-blue-200 mt-1 sm:mt-2">
                     Create your private academic cloud storage for university computer labs.
                   </div>
@@ -193,7 +190,8 @@ export default function SignupPage() {
                 <div className="p-2 bg-white border border-[#7f9db9] text-[10px] text-slate-700 flex items-start gap-2">
                   <span>🔑</span>
                   <div>
-                    <strong>Emergency Recovery:</strong> You will be issued 5 cryptographic recovery codes upon completing this wizard. Keep them safe.
+                    <strong>Emergency Recovery:</strong> You will be issued 5 cryptographic recovery
+                    codes upon completing this wizard. Keep them safe.
                   </div>
                 </div>
               </div>
@@ -201,19 +199,12 @@ export default function SignupPage() {
 
             {/* XP Wizard Button Row */}
             <div className="flex items-center justify-between p-3 bg-[#ece9d8] border-t border-slate-300">
-              <Link
-                to="/login"
-                className="text-blue-800 hover:underline text-[11px]"
-              >
+              <Link to="/login" className="text-blue-800 hover:underline text-[11px]">
                 Already have an account? Log on
               </Link>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/login')}
-                  className="xp-btn min-w-[75px]"
-                >
+                <button type="button" onClick={() => navigate('/login')} className="xp-btn min-w-[75px]">
                   &lt; Back
                 </button>
                 <button
@@ -223,11 +214,7 @@ export default function SignupPage() {
                 >
                   {submitting ? 'Creating...' : 'Next &gt;'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/')}
-                  className="xp-btn min-w-[75px]"
-                >
+                <button type="button" onClick={() => navigate('/')} className="xp-btn min-w-[75px]">
                   Cancel
                 </button>
               </div>
@@ -239,19 +226,16 @@ export default function SignupPage() {
   }
 
   return (
-    <div className={`min-h-screen ${
-      isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
-    } flex flex-col justify-center py-6 sm:py-12 px-3 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}>
+    <div
+      className={`min-h-screen ${
+        isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
+      } flex flex-col justify-center py-6 sm:py-12 px-3 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}
+    >
       {/* Ambient Lighting & Mesh Canvas */}
       <AmbientBackground isDark={isDark} />
 
       {/* Recovery Codes Presentation Modal */}
-      {recoveryCodes && (
-        <RecoveryCodesModal
-          codes={recoveryCodes}
-          onClose={handleModalClose}
-        />
-      )}
+      {recoveryCodes && <RecoveryCodesModal codes={recoveryCodes} onClose={handleModalClose} />}
 
       {/* Top right theme toggle */}
       <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20">
@@ -260,7 +244,7 @@ export default function SignupPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md px-2 sm:px-4 relative z-10">
         <div className="flex justify-center">
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link aria-label="CloudVault home" to="/" className="flex items-center gap-2.5 group">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/25 text-white transition-transform group-hover:scale-105">
               <Cloud className="w-5 h-5 sm:w-7 sm:h-7" />
             </div>
@@ -268,11 +252,13 @@ export default function SignupPage() {
         </div>
 
         <div className="mt-3 flex items-center justify-center gap-2">
-          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border backdrop-blur-sm ${
-            isDark
-              ? 'bg-brand-950/60 text-brand-300 border-brand-800/60'
-              : 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
-          }`}>
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border backdrop-blur-sm ${
+              isDark
+                ? 'bg-brand-950/60 text-brand-300 border-brand-800/60'
+                : 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
+            }`}
+          >
             Campus Edition
           </span>
           <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -280,43 +266,56 @@ export default function SignupPage() {
           </span>
         </div>
 
-        <h2 className={`mt-2 text-center text-xl sm:text-3xl font-extrabold tracking-tight ${
-          isDark ? 'text-white' : 'text-slate-900'
-        }`}>
+        <h2
+          className={`mt-2 text-center text-xl sm:text-3xl font-extrabold tracking-tight ${
+            isDark ? 'text-white' : 'text-slate-900'
+          }`}
+        >
           Create your CloudVault
         </h2>
-        <p className={`mt-1 text-center text-xs ${
-          isDark ? 'text-slate-400' : 'text-slate-600 font-medium'
-        }`}>
+        <p
+          className={`mt-1 text-center text-xs ${
+            isDark ? 'text-slate-400' : 'text-slate-600 font-medium'
+          }`}
+        >
           500 MiB private academic storage &bull; No email &bull; No phone &bull; No OAuth
         </p>
       </div>
 
       <div className="mt-5 sm:mt-6 sm:mx-auto sm:w-full sm:max-w-md px-2 sm:px-4 relative z-10">
-        <div className={`py-6 px-4 sm:py-8 sm:px-10 rounded-2xl sm:rounded-3xl border backdrop-blur-2xl transition-all ${
-          isDark
-            ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/50 ring-1 ring-white/5'
-            : 'bg-white/90 border-slate-200/90 shadow-2xl shadow-indigo-500/5 ring-1 ring-slate-900/5'
-        }`}>
-          {/* Recovery Code Explainer Banner Before Signup */}
-          <div className={`mb-5 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs border ${
+        <div
+          className={`py-6 px-4 sm:py-8 sm:px-10 rounded-2xl sm:rounded-3xl border backdrop-blur-2xl transition-all ${
             isDark
-              ? 'bg-brand-950/40 border-brand-800/60 text-brand-200'
-              : 'bg-brand-50 border-brand-200 text-brand-800'
-          }`}>
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/50 ring-1 ring-white/5'
+              : 'bg-white/90 border-slate-200/90 shadow-2xl shadow-indigo-500/5 ring-1 ring-slate-900/5'
+          }`}
+        >
+          {/* Recovery Code Explainer Banner Before Signup */}
+          <div
+            className={`mb-5 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs border ${
+              isDark
+                ? 'bg-brand-950/40 border-brand-800/60 text-brand-200'
+                : 'bg-brand-50 border-brand-200 text-brand-800'
+            }`}
+          >
             <KeyRound className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
-              <span className="font-semibold block mb-0.5">Your recovery codes are your backup key.</span>
-              Because CloudVault requires no email, you will be given 5 cryptographic recovery codes immediately after signup.
+              <span className="font-semibold block mb-0.5">
+                Your recovery codes are your backup key.
+              </span>
+              Because CloudVault requires no email, you will be given 5 cryptographic recovery codes
+              immediately after signup.
             </div>
           </div>
 
           {errorMsg && (
-            <div className={`mb-5 p-3.5 rounded-2xl flex items-center gap-2.5 text-xs border ${
-              isDark
-                ? 'bg-rose-950/40 border-rose-900/60 text-rose-300'
-                : 'bg-rose-50 border-rose-200 text-rose-700'
-            }`}>
+            <div
+              className={`mb-5 p-3.5 rounded-2xl flex items-center gap-2.5 text-xs border ${
+                isDark
+                  ? 'bg-rose-950/40 border-rose-900/60 text-rose-300'
+                  : 'bg-rose-50 border-rose-200 text-rose-700'
+              }`}
+            >
               <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -324,9 +323,11 @@ export default function SignupPage() {
 
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
-              <label className={`block text-xs font-semibold mb-1.5 ${
-                isDark ? 'text-slate-300' : 'text-slate-700'
-              }`}>
+              <label
+                className={`block text-xs font-semibold mb-1.5 ${
+                  isDark ? 'text-slate-300' : 'text-slate-700'
+                }`}
+              >
                 Choose Username
               </label>
               <div className="relative">
@@ -347,17 +348,17 @@ export default function SignupPage() {
                   }`}
                 />
               </div>
-              <span className={`text-[11px] mt-1 block ${
-                isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}>
+              <span className={`text-[11px] mt-1 block ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                 3–30 characters (letters, numbers, underscore, hyphen)
               </span>
             </div>
 
             <div>
-              <label className={`block text-xs font-semibold mb-1.5 ${
-                isDark ? 'text-slate-300' : 'text-slate-700'
-              }`}>
+              <label
+                className={`block text-xs font-semibold mb-1.5 ${
+                  isDark ? 'text-slate-300' : 'text-slate-700'
+                }`}
+              >
                 Set Password
               </label>
               <div className="relative">
@@ -379,26 +380,34 @@ export default function SignupPage() {
               </div>
               {password && (
                 <div className="mt-2 space-y-1">
-                  <div className={`h-1.5 w-full rounded-full overflow-hidden ${
-                    isDark ? 'bg-slate-800' : 'bg-slate-200'
-                  }`}>
+                  <div
+                    className={`h-1.5 w-full rounded-full overflow-hidden ${
+                      isDark ? 'bg-slate-800' : 'bg-slate-200'
+                    }`}
+                  >
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${strength.color}`}
                       style={{ width: strength.width }}
                     />
                   </div>
                   <div className="flex justify-between text-[10px]">
-                    <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>Password Strength</span>
-                    <span className={`font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{strength.label}</span>
+                    <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>
+                      Password Strength
+                    </span>
+                    <span className={`font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                      {strength.label}
+                    </span>
                   </div>
                 </div>
               )}
             </div>
 
             <div>
-              <label className={`block text-xs font-semibold mb-1.5 ${
-                isDark ? 'text-slate-300' : 'text-slate-700'
-              }`}>
+              <label
+                className={`block text-xs font-semibold mb-1.5 ${
+                  isDark ? 'text-slate-300' : 'text-slate-700'
+                }`}
+              >
                 Confirm Password
               </label>
               <div className="relative">
@@ -420,16 +429,19 @@ export default function SignupPage() {
               </div>
             </div>
 
-            <div className={`p-3.5 rounded-2xl flex items-start gap-2.5 text-xs border ${
-              isDark
-                ? 'bg-brand-950/40 border-brand-800/60 text-brand-200'
-                : 'bg-gradient-to-r from-brand-50 to-indigo-50 border-brand-200 text-brand-900 shadow-sm'
-            }`}>
-              <KeyRound className={`w-4 h-4 shrink-0 mt-0.5 ${
-                isDark ? 'text-brand-400' : 'text-brand-600'
-              }`} />
+            <div
+              className={`p-3.5 rounded-2xl flex items-start gap-2.5 text-xs border ${
+                isDark
+                  ? 'bg-brand-950/40 border-brand-800/60 text-brand-200'
+                  : 'bg-gradient-to-r from-brand-50 to-indigo-50 border-brand-200 text-brand-900 shadow-sm'
+              }`}
+            >
+              <KeyRound
+                className={`w-4 h-4 shrink-0 mt-0.5 ${isDark ? 'text-brand-400' : 'text-brand-600'}`}
+              />
               <span className="leading-relaxed">
-                You will receive <strong>5 cryptographic recovery codes</strong> upon registration. Save them safely!
+                You will receive <strong>5 cryptographic recovery codes</strong> upon registration. Save
+                them safely!
               </span>
             </div>
 
@@ -443,12 +455,12 @@ export default function SignupPage() {
             </button>
           </form>
 
-          <div className={`mt-6 pt-5 border-t text-center ${
-            isDark ? 'border-slate-800' : 'border-slate-200/80'
-          }`}>
-            <p className={`text-xs ${
-              isDark ? 'text-slate-400' : 'text-slate-600'
-            }`}>
+          <div
+            className={`mt-6 pt-5 border-t text-center ${
+              isDark ? 'border-slate-800' : 'border-slate-200/80'
+            }`}
+          >
+            <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
               Already have an account?{' '}
               <Link
                 to="/login"

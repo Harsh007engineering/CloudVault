@@ -16,7 +16,6 @@ import {
   Cloud,
   HardDrive,
   X,
-
 } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
 import { useAuth } from '../../context/AuthContext';
@@ -29,7 +28,7 @@ export default function Sidebar({
   onOpenUpload,
   onOpenRecoveryCodes,
   isOpen = false,
-  onClose
+  onClose,
 }) {
   const { isDark } = useTheme();
   const { user } = useAuth();
@@ -42,9 +41,19 @@ export default function Sidebar({
   const percentUsed = Math.min(100, Math.round((totalUsed / totalLimit) * 100));
 
   const mainNav = [
-    { id: 'all', label: 'My Files', icon: Folder, onClick: () => onSelectCategory && onSelectCategory('all') },
+    {
+      id: 'all',
+      label: 'My Files',
+      icon: Folder,
+      onClick: () => onSelectCategory && onSelectCategory('all'),
+    },
     { id: 'recent', label: 'Recent', icon: Clock, onClick: () => onSelectRecent && onSelectRecent() },
-    { id: 'starred', label: 'Starred', icon: Star, onClick: () => onSelectCategory && onSelectCategory('starred') }
+    {
+      id: 'starred',
+      label: 'Starred',
+      icon: Star,
+      onClick: () => onSelectCategory && onSelectCategory('starred'),
+    },
   ];
 
   const fileTypeNav = [
@@ -53,7 +62,7 @@ export default function Sidebar({
     { id: 'spreadsheet', label: 'Sheets', icon: FileSpreadsheet, color: 'text-emerald-500' },
     { id: 'presentation', label: 'Slides', icon: Presentation, color: 'text-amber-500' },
     { id: 'code', label: 'Code', icon: FileCode, color: 'text-cyan-500' },
-    { id: 'archive', label: 'Archives', icon: FileArchive, color: 'text-orange-500' }
+    { id: 'archive', label: 'Archives', icon: FileArchive, color: 'text-orange-500' },
   ];
 
   const systemNav = [
@@ -66,9 +75,9 @@ export default function Sidebar({
         if (onOpenRecoveryCodes) {
           onOpenRecoveryCodes();
         }
-      }
+      },
     },
-    { to: '/settings', label: 'Settings', icon: Settings, isRoute: true }
+    { to: '/settings', label: 'Settings', icon: Settings, isRoute: true },
   ];
 
   const content = (
@@ -81,12 +90,18 @@ export default function Sidebar({
               <Cloud className="w-4 h-4" />
             </div>
             <div>
-              <span className={`text-base font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <span
+                className={`text-base font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
+              >
                 Cloud<span className="text-brand-500">Vault</span>
               </span>
-              <span className={`ml-2 text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
-                isDark ? 'bg-slate-800 text-slate-400 border-slate-700/60' : 'bg-slate-100 text-slate-600 border-slate-200'
-              }`}>
+              <span
+                className={`ml-2 text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
+                  isDark
+                    ? 'bg-slate-800 text-slate-400 border-slate-700/60'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                }`}
+              >
                 Lab
               </span>
             </div>
@@ -129,9 +144,11 @@ export default function Sidebar({
         <div className="flex-1 overflow-y-auto space-y-4 pr-1 py-1 custom-scrollbar">
           {/* MAIN */}
           <div>
-            <div className={`px-2.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 ${
-              isDark ? 'text-slate-400' : 'text-slate-500'
-            }`}>
+            <div
+              className={`px-2.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 ${
+                isDark ? 'text-slate-400' : 'text-slate-500'
+              }`}
+            >
               Main
             </div>
             <div className="space-y-0.5">
@@ -169,9 +186,11 @@ export default function Sidebar({
 
           {/* FILE TYPES */}
           <div>
-            <div className={`px-2.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 ${
-              isDark ? 'text-slate-400' : 'text-slate-500'
-            }`}>
+            <div
+              className={`px-2.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 ${
+                isDark ? 'text-slate-400' : 'text-slate-500'
+              }`}
+            >
               File Types
             </div>
             <div className="space-y-0.5">
@@ -211,9 +230,11 @@ export default function Sidebar({
 
           {/* SYSTEM */}
           <div>
-            <div className={`px-2.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 ${
-              isDark ? 'text-slate-400' : 'text-slate-500'
-            }`}>
+            <div
+              className={`px-2.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 ${
+                isDark ? 'text-slate-400' : 'text-slate-500'
+              }`}
+            >
               System
             </div>
             <div className="space-y-0.5">
@@ -269,20 +290,28 @@ export default function Sidebar({
       </div>
 
       {/* Bottom Storage Compact Card */}
-      <div className={`mt-4 p-3 rounded-2xl border transition-all ${
-        isDark ? 'bg-slate-900/80 border-slate-800/80' : 'bg-slate-50 border-slate-200 shadow-sm'
-      }`}>
+      <div
+        className={`mt-4 p-3 rounded-2xl border transition-all ${
+          isDark ? 'bg-slate-900/80 border-slate-800/80' : 'bg-slate-50 border-slate-200 shadow-sm'
+        }`}
+      >
         <div className="flex items-center justify-between mb-1.5">
           <div className="flex items-center gap-1.5">
             <HardDrive className={`w-3.5 h-3.5 ${isDark ? 'text-brand-400' : 'text-brand-600'}`} />
-            <span className={`text-[11px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Storage</span>
+            <span className={`text-[11px] font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              Storage
+            </span>
           </div>
-          <span className={`text-[11px] font-mono font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <span
+            className={`text-[11px] font-mono font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+          >
             {percentUsed}%
           </span>
         </div>
 
-        <div className={`w-full h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
+        <div
+          className={`w-full h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}
+        >
           <div
             className={`h-full rounded-full transition-all duration-500 ${
               percentUsed > 90 ? 'bg-rose-500' : percentUsed > 75 ? 'bg-amber-500' : 'bg-brand-500'
@@ -302,9 +331,11 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop Sticky Sidebar (Visible on lg and above) */}
-      <aside className={`hidden lg:flex flex-col w-64 shrink-0 sticky top-16 h-[calc(100vh-4rem)] border-r transition-colors z-20 ${
-        isDark ? 'bg-slate-950/60 border-slate-800/80' : 'bg-white/80 border-slate-200/90'
-      }`}>
+      <aside
+        className={`hidden lg:flex flex-col w-64 shrink-0 sticky top-16 h-[calc(100vh-4rem)] border-r transition-colors z-20 ${
+          isDark ? 'bg-slate-950/60 border-slate-800/80' : 'bg-white/80 border-slate-200/90'
+        }`}
+      >
         {content}
       </aside>
 
@@ -317,9 +348,11 @@ export default function Sidebar({
             className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm animate-fade-in transition-opacity"
           />
           {/* Drawer Content */}
-          <div className={`relative w-72 max-w-[85vw] h-full shadow-2xl border-r z-10 animate-slide-in flex flex-col ${
-            isDark ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200'
-          }`}>
+          <div
+            className={`relative w-72 max-w-[85vw] h-full shadow-2xl border-r z-10 animate-slide-in flex flex-col ${
+              isDark ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200'
+            }`}
+          >
             {content}
           </div>
         </div>

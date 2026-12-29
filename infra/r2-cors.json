@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": ["http://localhost:5173", "https://cloud-vault-file-storage.vercel.app"],
+        "methods": ["PUT", "GET", "HEAD"],
+        "headers": ["Content-Type", "Range"]
+      },
+      "exposeHeaders": ["ETag", "Content-Length", "Content-Disposition", "Content-Range"],
+      "maxAgeSeconds": 600
+    }
+  ]
+}

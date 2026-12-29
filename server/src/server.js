@@ -8,7 +8,7 @@ const startServer = async () => {
     await connectDB();
 
     // 2. Start HTTP listener
-    const server = app.listen(config.port, () => {
+    const server = app.listen(config.port, config.isProduction ? '0.0.0.0' : '127.0.0.1', () => {
       console.log(`=========================================`);
       console.log(`🚀 CloudVault Server running on port ${config.port}`);
       console.log(`🌐 Environment: ${config.env}`);

@@ -256,7 +256,7 @@ const verifyRecoveryCode = async (req, res, next) => {
     const user = await User.findOne({ username: trimmedUsername });
 
     if (!user) {
-      return sendError(res, 'Invalid recovery code or username.', 400);
+      return sendError(res, 'Invalid or already used recovery code.', 400);
     }
 
     const codeHash = hashRecoveryCode(recoveryCode);
@@ -295,7 +295,7 @@ const resetPassword = async (req, res, next) => {
     const user = await User.findOne({ username: trimmedUsername });
 
     if (!user) {
-      return sendError(res, 'Invalid recovery code or username.', 400);
+      return sendError(res, 'Invalid or already used recovery code.', 400);
     }
 
     const codeHash = hashRecoveryCode(recoveryCode);

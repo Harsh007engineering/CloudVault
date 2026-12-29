@@ -1,4 +1,4 @@
-import  { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { useTheme } from './useTheme';
 
@@ -32,23 +32,27 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={{ addToast, removeToast, success, error, info }}>
       {children}
       {/* Toast Render Container */}
-      <div className="fixed bottom-4 right-2 z-[200] flex flex-col gap-2.5 max-w-sm w-[calc(100%-1rem)] pointer-events-none">
+      <div
+        aria-live="polite"
+        className="fixed bottom-4 right-2 z-[200] flex flex-col gap-2.5 max-w-sm w-[calc(100%-1rem)] pointer-events-none"
+      >
         {toasts.map((toast) => {
           if (isXP) {
             return (
-              <div
-                key={toast.id}
-                className="pointer-events-auto xp-balloon animate-slide-up"
-              >
+              <div key={toast.id} className="pointer-events-auto xp-balloon animate-slide-up">
                 <div className="xp-balloon-header">
                   <span className="flex items-center gap-1.5 text-xs font-bold text-blue-900">
-                    <span>
-                      {toast.type === 'error' ? '❌' : toast.type === 'success' ? 'ℹ️' : 'ℹ️'}
-                    </span>
-                    CloudVault {toast.type === 'error' ? 'Alert' : toast.type === 'success' ? 'Completed' : 'Notification'}
+                    <span>{toast.type === 'error' ? '❌' : toast.type === 'success' ? 'ℹ️' : 'ℹ️'}</span>
+                    CloudVault{' '}
+                    {toast.type === 'error'
+                      ? 'Alert'
+                      : toast.type === 'success'
+                        ? 'Completed'
+                        : 'Notification'}
                   </span>
                   <button
                     onClick={() => removeToast(toast.id)}
+                    aria-label="Dismiss notification"
                     className="text-slate-800 hover:text-red-700 font-bold text-xs"
                   >
                     ✕
@@ -84,6 +88,7 @@ export function ToastProvider({ children }) {
               <div className="flex-1 text-xs font-medium leading-relaxed">{toast.message}</div>
               <button
                 onClick={() => removeToast(toast.id)}
+                aria-label="Dismiss notification"
                 className="text-slate-400 hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />

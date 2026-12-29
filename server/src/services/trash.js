@@ -42,6 +42,10 @@ async function empty(userId, expired = false) {
   return { count, remaining: await File.countDocuments(filter) };
 }
 async function maintain() {
+  // Resume interrupted permanent deletes. The object may already be gone.
+  for (const f of await File.find({ deleting: { $lt: new Date(Date.now() - 300000) } }).limit(25)) {
+    await purge(f.userId, { _id: f._id, deleting: f.deleting });
+  }
   await expire();
   await sweep();
   return empty(null, true);

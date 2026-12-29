@@ -7,7 +7,7 @@ export default function XPStatusBar({
   totalBytes = 0,
   storageUsed = 0,
   storageLimit = 524288000,
-  hoveredFileName = null
+  hoveredFileName = null,
 }) {
   return (
     <footer className="xp-statusbar select-none">
@@ -30,7 +30,9 @@ export default function XPStatusBar({
       {/* Storage Limit Pane */}
       <div className="xp-status-pane hidden md:flex items-center gap-1">
         <XPHardDriveIcon className="w-3.5 h-3.5" />
-        <span>{formatBytes(storageUsed)} / {formatBytes(storageLimit)}</span>
+        <span>
+          {formatBytes(storageUsed)} / {formatBytes(storageLimit)}
+        </span>
       </div>
 
       {/* Safe Mode Protected Pane */}

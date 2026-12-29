@@ -1,6 +1,15 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Cloud, KeyRound, Lock, User, ArrowRight, CheckCircle2, AlertCircle, HelpCircle } from 'lucide-react';
+import {
+  Cloud,
+  KeyRound,
+  Lock,
+  User,
+  ArrowRight,
+  CheckCircle2,
+  AlertCircle,
+  HelpCircle,
+} from 'lucide-react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/useTheme';
@@ -46,7 +55,7 @@ export default function ForgotPasswordPage() {
     try {
       const res = await api.post('/auth/verify-recovery-code', {
         username: username.trim(),
-        recoveryCode: recoveryCode.trim()
+        recoveryCode: recoveryCode.trim(),
       });
       if (res.success && res.data?.valid) {
         setStep(3);
@@ -78,7 +87,7 @@ export default function ForgotPasswordPage() {
         username: username.trim(),
         recoveryCode: recoveryCode.trim(),
         newPassword,
-        confirmPassword
+        confirmPassword,
       });
 
       if (res.success) {
@@ -164,11 +173,7 @@ export default function ForgotPasswordPage() {
                     />
                   </div>
                   <div className="pt-4 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => navigate('/login')}
-                      className="xp-btn"
-                    >
+                    <button type="button" onClick={() => navigate('/login')} className="xp-btn">
                       Cancel
                     </button>
                     <button
@@ -185,12 +190,16 @@ export default function ForgotPasswordPage() {
               {/* Step 2: Recovery Code */}
               {step === 2 && (
                 <form onSubmit={handleCodeSubmit} className="space-y-3">
-                  <div className="font-bold text-sm text-blue-950">Enter Cryptographic Recovery Code</div>
+                  <div className="font-bold text-sm text-blue-950">
+                    Enter Cryptographic Recovery Code
+                  </div>
                   <p className="text-[10px] text-slate-600">
                     Enter any unused recovery code from your issued list for <strong>{username}</strong>:
                   </p>
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">Recovery Code (8 chars):</label>
+                    <label className="block font-bold text-slate-800 mb-1">
+                      Recovery Code (8 chars):
+                    </label>
                     <input
                       type="text"
                       required
@@ -202,11 +211,7 @@ export default function ForgotPasswordPage() {
                     />
                   </div>
                   <div className="pt-4 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setStep(1)}
-                      className="xp-btn"
-                    >
+                    <button type="button" onClick={() => setStep(1)} className="xp-btn">
                       &lt; Back
                     </button>
                     <button
@@ -225,7 +230,9 @@ export default function ForgotPasswordPage() {
                 <form onSubmit={handlePasswordReset} className="space-y-3">
                   <div className="font-bold text-sm text-blue-950">Set New Vault Password</div>
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">New Password (8+ chars):</label>
+                    <label className="block font-bold text-slate-800 mb-1">
+                      New Password (8+ chars):
+                    </label>
                     <input
                       type="password"
                       required
@@ -248,11 +255,7 @@ export default function ForgotPasswordPage() {
                     />
                   </div>
                   <div className="pt-4 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setStep(2)}
-                      className="xp-btn"
-                    >
+                    <button type="button" onClick={() => setStep(2)} className="xp-btn">
                       &lt; Back
                     </button>
                     <button
@@ -272,7 +275,8 @@ export default function ForgotPasswordPage() {
                   <div className="text-3xl">✅</div>
                   <div className="font-bold text-sm text-emerald-800">Password Reset Completed</div>
                   <p className="text-[10px] text-slate-600">
-                    Your password has been changed successfully and the used recovery code has been invalidated.
+                    Your password has been changed successfully and the used recovery code has been
+                    invalidated.
                   </p>
                   <div className="pt-4">
                     <button
@@ -293,9 +297,11 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className={`min-h-screen ${
-      isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
-    } flex flex-col justify-center py-6 sm:py-12 px-3 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}>
+    <div
+      className={`min-h-screen ${
+        isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
+      } flex flex-col justify-center py-6 sm:py-12 px-3 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}
+    >
       {/* Ambient Lighting & Mesh Canvas */}
       <AmbientBackground isDark={isDark} />
 
@@ -306,7 +312,7 @@ export default function ForgotPasswordPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md px-2 sm:px-4 relative z-10">
         <div className="flex justify-center">
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link aria-label="CloudVault home" to="/" className="flex items-center gap-2.5 group">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/25 text-white transition-transform group-hover:scale-105">
               <Cloud className="w-5 h-5 sm:w-7 sm:h-7" />
             </div>
@@ -314,11 +320,13 @@ export default function ForgotPasswordPage() {
         </div>
 
         <div className="mt-3 flex items-center justify-center gap-2">
-          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border backdrop-blur-sm ${
-            isDark
-              ? 'bg-brand-950/60 text-brand-300 border-brand-800/60'
-              : 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
-          }`}>
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border backdrop-blur-sm ${
+              isDark
+                ? 'bg-brand-950/60 text-brand-300 border-brand-800/60'
+                : 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
+            }`}
+          >
             Campus Edition
           </span>
           <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -326,30 +334,38 @@ export default function ForgotPasswordPage() {
           </span>
         </div>
 
-        <h2 className={`mt-2 text-center text-xl sm:text-3xl font-extrabold tracking-tight ${
-          isDark ? 'text-white' : 'text-slate-900'
-        }`}>
+        <h2
+          className={`mt-2 text-center text-xl sm:text-3xl font-extrabold tracking-tight ${
+            isDark ? 'text-white' : 'text-slate-900'
+          }`}
+        >
           Reset Password
         </h2>
-        <p className={`mt-1 text-center text-xs ${
-          isDark ? 'text-slate-400' : 'text-slate-600 font-medium'
-        }`}>
+        <p
+          className={`mt-1 text-center text-xs ${
+            isDark ? 'text-slate-400' : 'text-slate-600 font-medium'
+          }`}
+        >
           Restore account access using one of your 5 recovery codes
         </p>
       </div>
 
       <div className="mt-5 sm:mt-6 sm:mx-auto sm:w-full sm:max-w-md px-2 sm:px-4 relative z-10">
-        <div className={`py-6 px-4 sm:py-8 sm:px-10 rounded-2xl sm:rounded-3xl border backdrop-blur-2xl transition-all ${
-          isDark
-            ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/50 ring-1 ring-white/5'
-            : 'bg-white/90 border-slate-200/90 shadow-2xl shadow-indigo-500/5 ring-1 ring-slate-900/5'
-        }`}>
+        <div
+          className={`py-6 px-4 sm:py-8 sm:px-10 rounded-2xl sm:rounded-3xl border backdrop-blur-2xl transition-all ${
+            isDark
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/50 ring-1 ring-white/5'
+              : 'bg-white/90 border-slate-200/90 shadow-2xl shadow-indigo-500/5 ring-1 ring-slate-900/5'
+          }`}
+        >
           {errorMsg && (
-            <div className={`mb-5 p-3.5 rounded-2xl flex items-center gap-2.5 text-xs border ${
-              isDark
-                ? 'bg-rose-950/40 border-rose-900/60 text-rose-300'
-                : 'bg-rose-50 border-rose-200 text-rose-700'
-            }`}>
+            <div
+              className={`mb-5 p-3.5 rounded-2xl flex items-center gap-2.5 text-xs border ${
+                isDark
+                  ? 'bg-rose-950/40 border-rose-900/60 text-rose-300'
+                  : 'bg-rose-50 border-rose-200 text-rose-700'
+              }`}
+            >
               <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -357,18 +373,32 @@ export default function ForgotPasswordPage() {
 
           {/* Progress Indicator */}
           {step < 4 && (
-            <div className={`flex items-center justify-between mb-6 pb-4 border-b text-xs ${
-              isDark ? 'border-slate-800' : 'border-slate-100'
-            }`}>
-              <span className={step >= 1 ? 'font-bold text-brand-600' : isDark ? 'text-slate-600' : 'text-slate-400'}>
+            <div
+              className={`flex items-center justify-between mb-6 pb-4 border-b text-xs ${
+                isDark ? 'border-slate-800' : 'border-slate-100'
+              }`}
+            >
+              <span
+                className={
+                  step >= 1 ? 'font-bold text-brand-600' : isDark ? 'text-slate-600' : 'text-slate-400'
+                }
+              >
                 1. Username
               </span>
               <span className={isDark ? 'text-slate-700' : 'text-slate-300'}>&rarr;</span>
-              <span className={step >= 2 ? 'font-bold text-brand-600' : isDark ? 'text-slate-600' : 'text-slate-400'}>
+              <span
+                className={
+                  step >= 2 ? 'font-bold text-brand-600' : isDark ? 'text-slate-600' : 'text-slate-400'
+                }
+              >
                 2. Recovery Code
               </span>
               <span className={isDark ? 'text-slate-700' : 'text-slate-300'}>&rarr;</span>
-              <span className={step >= 3 ? 'font-bold text-brand-600' : isDark ? 'text-slate-600' : 'text-slate-400'}>
+              <span
+                className={
+                  step >= 3 ? 'font-bold text-brand-600' : isDark ? 'text-slate-600' : 'text-slate-400'
+                }
+              >
                 3. New Password
               </span>
             </div>
@@ -378,9 +408,11 @@ export default function ForgotPasswordPage() {
           {step === 1 && (
             <form className="space-y-4" onSubmit={handleUsernameSubmit}>
               <div>
-                <label className={`block text-xs font-semibold mb-1.5 ${
-                  isDark ? 'text-slate-300' : 'text-slate-700'
-                }`}>
+                <label
+                  className={`block text-xs font-semibold mb-1.5 ${
+                    isDark ? 'text-slate-300' : 'text-slate-700'
+                  }`}
+                >
                   Enter Your Username
                 </label>
                 <div className="relative">
@@ -419,9 +451,11 @@ export default function ForgotPasswordPage() {
             <form className="space-y-4" onSubmit={handleCodeSubmit}>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className={`block text-xs font-semibold ${
-                    isDark ? 'text-slate-300' : 'text-slate-700'
-                  }`}>
+                  <label
+                    className={`block text-xs font-semibold ${
+                      isDark ? 'text-slate-300' : 'text-slate-700'
+                    }`}
+                  >
                     Recovery Code for <span className="text-brand-600 font-bold">{username}</span>
                   </label>
                   <button
@@ -450,9 +484,9 @@ export default function ForgotPasswordPage() {
                     }`}
                   />
                 </div>
-                <span className={`text-[11px] mt-1 block ${
-                  isDark ? 'text-slate-400' : 'text-slate-500'
-                }`}>
+                <span
+                  className={`text-[11px] mt-1 block ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+                >
                   Any unused code from your 5 recovery codes will work.
                 </span>
               </div>
@@ -472,9 +506,11 @@ export default function ForgotPasswordPage() {
           {step === 3 && (
             <form className="space-y-4" onSubmit={handlePasswordReset}>
               <div>
-                <label className={`block text-xs font-semibold mb-1.5 ${
-                  isDark ? 'text-slate-300' : 'text-slate-700'
-                }`}>
+                <label
+                  className={`block text-xs font-semibold mb-1.5 ${
+                    isDark ? 'text-slate-300' : 'text-slate-700'
+                  }`}
+                >
                   New Password
                 </label>
                 <div className="relative">
@@ -498,9 +534,11 @@ export default function ForgotPasswordPage() {
               </div>
 
               <div>
-                <label className={`block text-xs font-semibold mb-1.5 ${
-                  isDark ? 'text-slate-300' : 'text-slate-700'
-                }`}>
+                <label
+                  className={`block text-xs font-semibold mb-1.5 ${
+                    isDark ? 'text-slate-300' : 'text-slate-700'
+                  }`}
+                >
                   Confirm New Password
                 </label>
                 <div className="relative">
@@ -543,7 +581,8 @@ export default function ForgotPasswordPage() {
                 Password Reset Complete
               </h3>
               <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                Your password has been successfully updated and the used recovery code has been invalidated.
+                Your password has been successfully updated and the used recovery code has been
+                invalidated.
               </p>
               <Link
                 to="/login"
@@ -556,24 +595,32 @@ export default function ForgotPasswordPage() {
 
           {/* Lost Recovery Codes Callout */}
           <div className={`mt-6 pt-5 border-t ${isDark ? 'border-slate-800' : 'border-slate-200/80'}`}>
-            <div className={`p-3.5 rounded-2xl text-xs flex items-start gap-2.5 border ${
-              isDark
-                ? 'bg-slate-900/60 border-slate-800 text-slate-300'
-                : 'bg-slate-50/80 border-slate-200 text-slate-700 shadow-sm'
-            }`}>
+            <div
+              className={`p-3.5 rounded-2xl text-xs flex items-start gap-2.5 border ${
+                isDark
+                  ? 'bg-slate-900/60 border-slate-800 text-slate-300'
+                  : 'bg-slate-50/80 border-slate-200 text-slate-700 shadow-sm'
+              }`}
+            >
               <HelpCircle className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
               <div>
                 <span className={`font-semibold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                   Lost your recovery codes?
                 </span>
-                <p className={`text-[11px] mt-0.5 leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Contact your university lab administrator. An administrator can issue a secure temporary password.
+                <p
+                  className={`text-[11px] mt-0.5 leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+                >
+                  Contact your university lab administrator. An administrator can issue a secure
+                  temporary password.
                 </p>
               </div>
             </div>
 
             <div className="mt-4 text-center">
-              <Link to="/login" className="text-xs font-semibold text-brand-600 hover:text-brand-500 hover:underline">
+              <Link
+                to="/login"
+                className="text-xs font-semibold text-brand-600 hover:text-brand-500 hover:underline"
+              >
                 &larr; Back to Sign In
               </Link>
             </div>

@@ -1,6 +1,15 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Cloud, Lock, User, ArrowRight, ShieldCheck, AlertCircle, KeyRound, HardDrive } from 'lucide-react';
+import {
+  Cloud,
+  Lock,
+  User,
+  ArrowRight,
+  ShieldCheck,
+  AlertCircle,
+  KeyRound,
+  HardDrive,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/useTheme';
@@ -65,13 +74,18 @@ export default function LoginPage() {
           <div className="p-4 bg-gradient-to-r from-[#003c74] via-[#124b8f] to-[#003c74] text-white flex items-center justify-between border-b border-[#0a2f85]">
             <div>
               <div className="text-base font-bold tracking-tight">CloudVault Professional</div>
-              <div className="text-[10px] text-blue-200">Academic Cloud Storage for Laboratory Computers</div>
+              <div className="text-[10px] text-blue-200">
+                Academic Cloud Storage for Laboratory Computers
+              </div>
             </div>
             <div className="text-3xl">☁️</div>
           </div>
 
           {/* XP Dialog Form */}
-          <form onSubmit={handleSubmit} className="p-4 sm:p-6 bg-[#ece9d8] text-[11px] text-slate-900 space-y-4">
+          <form
+            onSubmit={handleSubmit}
+            className="p-4 sm:p-6 bg-[#ece9d8] text-[11px] text-slate-900 space-y-4"
+          >
             {errorMsg && (
               <div className="p-2.5 bg-red-100 border border-red-500 text-red-900 text-[11px] flex items-center gap-2">
                 <span>❌</span>
@@ -110,10 +124,7 @@ export default function LoginPage() {
               </div>
 
               <div className="flex justify-end pt-1">
-                <Link
-                  to="/forgot-password"
-                  className="text-blue-800 hover:underline text-[10px]"
-                >
+                <Link to="/forgot-password" className="text-blue-800 hover:underline text-[10px]">
                   Forgot your password?
                 </Link>
               </div>
@@ -123,16 +134,14 @@ export default function LoginPage() {
             <div className="p-2.5 bg-white border border-[#7f9db9] text-[10px] text-slate-700 flex items-start gap-2">
               <span className="text-sm">🛡️</span>
               <div className="leading-snug">
-                <strong>Lab PC Safe Mode:</strong> Sessions are managed via secure HTTP-only cookies. No credentials will remain on this public workstation.
+                <strong>Lab PC Safe Mode:</strong> Sessions are managed via secure HTTP-only cookies. No
+                credentials will remain on this public workstation.
               </div>
             </div>
 
             {/* XP Action Buttons */}
             <div className="flex items-center justify-between pt-2 border-t border-slate-300">
-              <Link
-                to="/signup"
-                className="text-blue-800 hover:underline text-[11px] font-bold"
-              >
+              <Link to="/signup" className="text-blue-800 hover:underline text-[11px] font-bold">
                 New Student Registration &gt;&gt;
               </Link>
 
@@ -144,11 +153,7 @@ export default function LoginPage() {
                 >
                   {submitting ? 'Verifying...' : 'OK'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/')}
-                  className="xp-btn min-w-[75px]"
-                >
+                <button type="button" onClick={() => navigate('/')} className="xp-btn min-w-[75px]">
                   Cancel
                 </button>
               </div>
@@ -160,9 +165,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className={`min-h-screen ${
-      isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
-    } flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}>
+    <div
+      className={`min-h-screen ${
+        isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
+      } flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}
+    >
       <AmbientBackground isDark={isDark} />
 
       {/* Top right theme toggle */}
@@ -173,62 +180,81 @@ export default function LoginPage() {
       <div className="max-w-4xl w-full mx-auto relative z-10">
         {/* Public Computer Notice Pill */}
         <div className="mb-6 max-w-lg mx-auto lg:max-w-none">
-          <div className={`border rounded-2xl p-3 flex items-center gap-2.5 text-xs backdrop-blur-md transition-all shadow-sm ${
-            isDark
-              ? 'bg-amber-950/40 border-amber-900/60 text-amber-200'
-              : 'bg-amber-500/10 border-amber-200/80 text-amber-900 shadow-amber-500/5'
-          }`}>
+          <div
+            className={`border rounded-2xl p-3 flex items-center gap-2.5 text-xs backdrop-blur-md transition-all shadow-sm ${
+              isDark
+                ? 'bg-amber-950/40 border-amber-900/60 text-amber-200'
+                : 'bg-amber-500/10 border-amber-200/80 text-amber-900 shadow-amber-500/5'
+            }`}
+          >
             <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
             <span>
-              <strong>Lab PC Safe Mode:</strong> No persistent credentials left in browser. Session is destroyed upon sign out.
+              <strong>Lab PC Safe Mode:</strong> No persistent credentials left in browser. Session is
+              destroyed upon sign out.
             </span>
           </div>
         </div>
 
         {/* 2-Column Container */}
-        <div className={`grid grid-cols-1 lg:grid-cols-12 rounded-3xl border overflow-hidden backdrop-blur-2xl transition-all ${
-          isDark
-            ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/50 ring-1 ring-white/5'
-            : 'bg-white/95 border-slate-200/90 shadow-2xl shadow-indigo-500/5 ring-1 ring-slate-900/5'
-        }`}>
-          {/* LEFT COLUMN: Value Proposition & Security Badges */}
-          <div className={`lg:col-span-5 p-5 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r ${
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 rounded-3xl border overflow-hidden backdrop-blur-2xl transition-all ${
             isDark
-              ? 'bg-gradient-to-br from-slate-900/90 to-brand-950/30 border-slate-800'
-              : 'bg-gradient-to-br from-brand-50/60 via-slate-50 to-indigo-50/40 border-slate-200/80'
-          }`}>
+              ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/50 ring-1 ring-white/5'
+              : 'bg-white/95 border-slate-200/90 shadow-2xl shadow-indigo-500/5 ring-1 ring-slate-900/5'
+          }`}
+        >
+          {/* LEFT COLUMN: Value Proposition & Security Badges */}
+          <div
+            className={`lg:col-span-5 p-5 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r ${
+              isDark
+                ? 'bg-gradient-to-br from-slate-900/90 to-brand-950/30 border-slate-800'
+                : 'bg-gradient-to-br from-brand-50/60 via-slate-50 to-indigo-50/40 border-slate-200/80'
+            }`}
+          >
             <div>
               <Link to="/" className="inline-flex items-center gap-2.5 group mb-4 sm:mb-8">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/25 text-white transition-transform group-hover:scale-105 shrink-0">
                   <Cloud className="w-5 h-5" />
                 </div>
-                <span className={`text-xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <span
+                  className={`text-xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
+                >
                   Cloud<span className="text-brand-500">Vault</span>
                 </span>
               </Link>
 
               <div className="inline-block mb-2 sm:mb-3">
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${
-                  isDark
-                    ? 'bg-brand-950/60 text-brand-300 border-brand-800/60'
-                    : 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
-                }`}>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${
+                    isDark
+                      ? 'bg-brand-950/60 text-brand-300 border-brand-800/60'
+                      : 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
+                  }`}
+                >
                   Campus Edition
                 </span>
               </div>
 
-              <h2 className={`text-xl sm:text-2xl font-extrabold tracking-tight leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Your files. <br />Your vault.
+              <h2
+                className={`text-xl sm:text-2xl font-extrabold tracking-tight leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}
+              >
+                Your files. <br />
+                Your vault.
               </h2>
-              <p className={`mt-1.5 sm:mt-2 text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                No Gmail. No OAuth. No personal account required. Designed specifically for university computer laboratories.
+              <p
+                className={`mt-1.5 sm:mt-2 text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
+              >
+                No Gmail. No OAuth. No personal account required. Designed specifically for university
+                computer laboratories.
               </p>
             </div>
 
             {/* Feature Badges */}
             <div className="mt-5 sm:mt-8 space-y-2.5 sm:space-y-3 pt-4 sm:pt-6 border-t border-slate-500/10">
               <div className="flex items-center gap-2.5 text-xs">
-                <div className={`p-1.5 rounded-lg ${isDark ? 'bg-slate-800 text-brand-400' : 'bg-brand-50 text-brand-600'}`}>
+                <div
+                  className={`p-1.5 rounded-lg ${isDark ? 'bg-slate-800 text-brand-400' : 'bg-brand-50 text-brand-600'}`}
+                >
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <span className={`font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -237,7 +263,9 @@ export default function LoginPage() {
               </div>
 
               <div className="flex items-center gap-2.5 text-xs">
-                <div className={`p-1.5 rounded-lg ${isDark ? 'bg-slate-800 text-amber-400' : 'bg-amber-50 text-amber-600'}`}>
+                <div
+                  className={`p-1.5 rounded-lg ${isDark ? 'bg-slate-800 text-amber-400' : 'bg-amber-50 text-amber-600'}`}
+                >
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <span className={`font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -246,7 +274,9 @@ export default function LoginPage() {
               </div>
 
               <div className="flex items-center gap-2.5 text-xs">
-                <div className={`p-1.5 rounded-lg ${isDark ? 'bg-slate-800 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
+                <div
+                  className={`p-1.5 rounded-lg ${isDark ? 'bg-slate-800 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}
+                >
                   <HardDrive className="w-4 h-4" />
                 </div>
                 <span className={`font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -259,7 +289,9 @@ export default function LoginPage() {
           {/* RIGHT COLUMN: Sign In Form */}
           <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-center">
             <div>
-              <h3 className={`text-xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h3
+                className={`text-xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
+              >
                 Sign in to CloudVault
               </h3>
               <p className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
@@ -346,7 +378,9 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              <div className={`mt-6 pt-5 text-center border-t text-xs ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+              <div
+                className={`mt-6 pt-5 text-center border-t text-xs ${isDark ? 'border-slate-800' : 'border-slate-100'}`}
+              >
                 <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>
                   New student in the lab?{' '}
                 </span>

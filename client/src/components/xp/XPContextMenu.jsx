@@ -1,4 +1,4 @@
-import  { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Download, Edit3, Trash2, Eye, Star, Info } from 'lucide-react';
 
 export default function XPContextMenu({
@@ -11,7 +11,8 @@ export default function XPContextMenu({
   onRename,
   onToggleStar,
   onDelete,
-  onManage,onProperties
+  onManage,
+  onProperties,
 }) {
   const menuRef = useRef(null);
 
@@ -37,9 +38,9 @@ export default function XPContextMenu({
 
   // Prevent overflowing viewport
   const style = {
-    top: Math.max(0,Math.min(y, window.innerHeight - 320)),
+    top: Math.max(0, Math.min(y, window.innerHeight - 320)),
     left: Math.min(x, window.innerWidth - 180),
-    position: 'fixed'
+    position: 'fixed',
   };
 
   return (
@@ -49,56 +50,94 @@ export default function XPContextMenu({
       className="xp-context-menu select-none"
       onClick={(e) => e.stopPropagation()}
     >
-      <div
+      <button
+        type="button"
         className="xp-context-menu-item font-bold"
-        onClick={() => { onClose(); onPreview(file); }}
+        onClick={() => {
+          onClose();
+          onPreview(file);
+        }}
       >
         <Eye className="w-3.5 h-3.5 text-blue-700" />
-        <span><u>O</u>pen / Preview</span>
-      </div>
+        <span>
+          <u>O</u>pen / Preview
+        </span>
+      </button>
 
-      <div
+      <button
+        type="button"
         className="xp-context-menu-item"
-        onClick={() => { onClose(); onDownload(file); }}
+        onClick={() => {
+          onClose();
+          onDownload(file);
+        }}
       >
         <Download className="w-3.5 h-3.5 text-slate-700" />
-        <span><u>D</u>ownload</span>
-      </div>
+        <span>
+          <u>D</u>ownload
+        </span>
+      </button>
 
       <div className="xp-dropdown-separator" />
 
-      <div
+      <button
+        type="button"
         className="xp-context-menu-item"
-        onClick={() => { onClose(); onRename(file); }}
+        onClick={() => {
+          onClose();
+          onRename(file);
+        }}
       >
         <Edit3 className="w-3.5 h-3.5 text-slate-700" />
-        <span>Rena<u>m</u>e</span>
-      </div>
+        <span>
+          Rena<u>m</u>e
+        </span>
+      </button>
 
-      <div
+      <button
+        type="button"
         className="xp-context-menu-item"
-        onClick={() => { onClose(); onToggleStar(file); }}
+        onClick={() => {
+          onClose();
+          onToggleStar(file);
+        }}
       >
-        <Star className={`w-3.5 h-3.5 ${file.isStarred ? 'fill-amber-500 text-amber-500' : 'text-slate-500'}`} />
+        <Star
+          className={`w-3.5 h-3.5 ${file.isStarred ? 'fill-amber-500 text-amber-500' : 'text-slate-500'}`}
+        />
         <span>{file.isStarred ? 'Unstar' : 'Add to Starred'}</span>
-      </div>
+      </button>
 
-      <div
+      <button
+        type="button"
         className="xp-context-menu-item text-red-700"
-        onClick={() => { onClose(); onDelete(file); }}
+        onClick={() => {
+          onClose();
+          onDelete(file);
+        }}
       >
         <Trash2 className="w-3.5 h-3.5 text-red-600" />
-        <span><u>D</u>elete</span>
-      </div>
+        <span>
+          <u>D</u>elete
+        </span>
+      </button>
 
-      <button className="xp-context-menu-item" onClick={()=>onManage(file)}>Move or share…</button>
-      <div
+      <button className="xp-context-menu-item" onClick={() => onManage(file)}>
+        Move or share…
+      </button>
+      <button
+        type="button"
         className="xp-context-menu-item"
-        onClick={() => { onClose(); onProperties && onProperties(file); }}
+        onClick={() => {
+          onClose();
+          onProperties && onProperties(file);
+        }}
       >
         <Info className="w-3.5 h-3.5 text-blue-600" />
-        <span>P<u>r</u>operties</span>
-      </div>
+        <span>
+          P<u>r</u>operties
+        </span>
+      </button>
     </div>
   );
 }

@@ -83,6 +83,7 @@ userSchema.methods.toJSON = function () {
     : 0;
   delete user.sessionVersion;
   delete user.revision;
+  user.storageProvider = config.storageProvider;
   user.maxFileSize = config.maxFileSize;
   user.sessionMaxAge = config.sessionMaxAge;
   delete user.passwordHash;

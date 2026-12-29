@@ -26,7 +26,12 @@ router.post('/reset-password', recoveryLimiter, challenge, authController.resetP
 
 // Authenticated session & account endpoints
 router.get('/me', authenticateUser, authController.getMe);
-router.post('/change-password', authenticateUser, authController.changePassword);
-router.post('/regenerate-recovery-codes', authenticateUser, authController.regenerateRecoveryCodes);
+router.post('/change-password', authenticateUser, authLimiter, authController.changePassword);
+router.post(
+  '/regenerate-recovery-codes',
+  authenticateUser,
+  authLimiter,
+  authController.regenerateRecoveryCodes
+);
 
 module.exports = router;

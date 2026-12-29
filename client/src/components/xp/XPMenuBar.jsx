@@ -1,4 +1,4 @@
-import  { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export default function XPMenuBar({
@@ -12,7 +12,7 @@ export default function XPMenuBar({
   onSortChange,
   onShowAbout,
   onToggleViewMode,
-  viewMode = 'list'
+  viewMode = 'list',
 }) {
   const [activeMenu, setActiveMenu] = useState(null);
   const menuBarRef = useRef(null);
@@ -30,7 +30,7 @@ export default function XPMenuBar({
   }, []);
 
   const handleMenuClick = (menuName) => {
-    setActiveMenu(prev => prev === menuName ? null : menuName);
+    setActiveMenu((prev) => (prev === menuName ? null : menuName));
   };
 
   const handleMenuHover = (menuName) => {
@@ -58,38 +58,39 @@ export default function XPMenuBar({
         </button>
         {activeMenu === 'file' && (
           <div className="xp-dropdown-menu left-0 top-full">
-            <div
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(onOpenUpload)}
             >
               <span>Upload Coursework...</span>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(onDownloadSelected)}
             >
               <span>Download ZIP</span>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               className="xp-dropdown-item text-red-700"
               onClick={() => executeAction(onDeleteSelected)}
             >
               <span>Delete Selected</span>
-            </div>
+            </button>
             <div className="xp-dropdown-separator" />
-            <div
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => navigate('/security'))}
             >
               <span>Security Center...</span>
-            </div>
+            </button>
             <div className="xp-dropdown-separator" />
-            <div
-              className="xp-dropdown-item"
-              onClick={() => executeAction(onLogout)}
-            >
+            <button type="button" className="xp-dropdown-item" onClick={() => executeAction(onLogout)}>
               <span>Log Off Student...</span>
-            </div>
+            </button>
           </div>
         )}
       </div>
@@ -106,18 +107,20 @@ export default function XPMenuBar({
         </button>
         {activeMenu === 'edit' && (
           <div className="xp-dropdown-menu left-0 top-full">
-            <div
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(onSelectAll)}
             >
               <span>Select All</span>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(onClearSelection)}
             >
               <span>Clear Selection</span>
-            </div>
+            </button>
           </div>
         )}
       </div>
@@ -134,44 +137,46 @@ export default function XPMenuBar({
         </button>
         {activeMenu === 'view' && (
           <div className="xp-dropdown-menu left-0 top-full">
-            <div
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => onToggleViewMode && onToggleViewMode('list'))}
             >
               <span>{viewMode === 'list' ? '✓ ' : '   '}Details View</span>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => onToggleViewMode && onToggleViewMode('grid'))}
             >
               <span>{viewMode === 'grid' ? '✓ ' : '   '}Tiles View</span>
-            </div>
+            </button>
             <div className="xp-dropdown-separator" />
-            <div
-              className="xp-dropdown-item"
-              onClick={() => executeAction(onRefresh)}
-            >
+            <button type="button" className="xp-dropdown-item" onClick={() => executeAction(onRefresh)}>
               <span>Refresh (F5)</span>
-            </div>
+            </button>
             <div className="xp-dropdown-separator" />
-            <div
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => onSortChange && onSortChange('name_asc'))}
             >
               <span>Arrange by Name</span>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => onSortChange && onSortChange('size_desc'))}
             >
               <span>Arrange by Size</span>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => onSortChange && onSortChange('date_desc'))}
             >
               <span>Arrange by Date Modified</span>
-            </div>
+            </button>
           </div>
         )}
       </div>
@@ -188,18 +193,20 @@ export default function XPMenuBar({
         </button>
         {activeMenu === 'tools' && (
           <div className="xp-dropdown-menu left-0 top-full">
-            <div
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => navigate('/security'))}
             >
               <span>Security Center</span>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => navigate('/settings'))}
             >
               <span>Folder Options / Settings...</span>
-            </div>
+            </button>
           </div>
         )}
       </div>
@@ -216,19 +223,21 @@ export default function XPMenuBar({
         </button>
         {activeMenu === 'help' && (
           <div className="xp-dropdown-menu left-0 top-full">
-            <div
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(() => navigate('/'))}
             >
               <span>Help and Support Center</span>
-            </div>
+            </button>
             <div className="xp-dropdown-separator" />
-            <div
+            <button
+              type="button"
               className="xp-dropdown-item"
               onClick={() => executeAction(onShowAbout)}
             >
               <span>About CloudVault Professional...</span>
-            </div>
+            </button>
           </div>
         )}
       </div>

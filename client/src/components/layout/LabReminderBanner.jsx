@@ -1,4 +1,4 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { Shield, X } from 'lucide-react';
 import { useTheme } from '../../context/useTheme';
 
@@ -14,7 +14,8 @@ export default function LabReminderBanner() {
         <div className="flex items-center gap-2">
           <span className="text-xs">🛡️</span>
           <span>
-            <strong>Security Notice:</strong> Remember to log off when finished. CloudVault uses HTTP-only session cookies and does not cache files on this computer.
+            <strong>Security Notice:</strong> Remember to log off when finished. CloudVault uses
+            HTTP-only session cookies and does not cache files on this computer.
           </span>
         </div>
         <button
@@ -29,15 +30,18 @@ export default function LabReminderBanner() {
   }
 
   return (
-    <div className={`border-b px-4 py-2 text-xs font-medium flex items-center justify-between transition-all backdrop-blur-md relative z-40 ${
-      isDark
-        ? 'bg-amber-950/40 border-amber-900/60 text-amber-200'
-        : 'bg-amber-500/10 border-amber-200/80 text-amber-900'
-    }`}>
+    <div
+      className={`border-b px-4 py-2 text-xs font-medium flex items-center justify-between transition-all backdrop-blur-md relative z-40 ${
+        isDark
+          ? 'bg-amber-950/40 border-amber-900/60 text-amber-200'
+          : 'bg-amber-500/10 border-amber-200/80 text-amber-900'
+      }`}
+    >
       <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 flex-1 text-center">
         <Shield className="w-3.5 h-3.5 text-amber-600 shrink-0" />
         <span>
-          <strong>Shared Lab PC Notice:</strong> Remember to log out when finished. No personal credentials or tokens are saved on this computer.
+          <strong>Shared Lab PC Notice:</strong> Remember to log out when finished. No personal
+          credentials or tokens are saved on this computer.
         </span>
       </div>
       <button
