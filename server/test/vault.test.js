@@ -170,14 +170,12 @@ test('storage failure preserves metadata and accounting, retry works', async () 
 });
 test('one recovery code cannot win concurrent resets twice and invalidates old session', async () => {
   const reset = () =>
-    agent()
-      .post('/api/auth/reset-password')
-      .send({
-        username: 'admin',
-        recoveryCode: codes[0],
-        newPassword: password,
-        confirmPassword: password,
-      });
+    agent().post('/api/auth/reset-password').send({
+      username: 'admin',
+      recoveryCode: codes[0],
+      newPassword: password,
+      confirmPassword: password,
+    });
   assert.deepEqual((await Promise.all([reset(), reset()])).map((r) => r.status).sort(), [200, 400]);
   await a.get('/api/auth/me').expect(401);
   await a.post('/api/auth/login').send({ username: 'admin', password }).expect(200);
@@ -186,4 +184,157 @@ test('one recovery code cannot win concurrent resets twice and invalidates old s
     .post('/api/auth/verify-recovery-code')
     .send({ username: 'admin', recoveryCode: codes[1] })
     .expect(400);
+});
+
+test('folder nesting, ownership, cycle detection, move, merge and collision handling', async () => {
+  const add = async (name, parentId) =>
+    (await a.post('/api/folders').send({ name, parentId }).expect(201)).body.data._id;
+  const x = await add('Semester');
+  const y = await add('Physics', x);
+  await b
+    .patch('/api/folders/' + x)
+    .send({ name: 'Test' })
+    .expect(404);
+  await a
+    .patch('/api/folders/' + x)
+    .send({ parentId: y })
+    .expect(409);
+  await a
+    .patch('/api/folders/' + y)
+    .send({ name: 'Lab' })
+    .expect(200);
+  const file = await upload('nested.txt', 'abcdef', { folderId: y });
+  await init('nested.txt', 3, { folderId: y }).expect(409);
+  const duplicate = await upload('nested.txt', 'xyz', { folderId: y, mode: 'keep' });
+  assert.notEqual(file.originalName, duplicate.originalName);
+  const original = await used();
+  await upload('nested.txt', 'foo', { folderId: y, mode: 'replace' });
+  assert.equal(await used(), original - 3);
+  await a
+    .patch('/api/files/' + duplicate._id)
+    .send({ folderId: x })
+    .expect(200);
+  await a.delete('/api/folders/' + y).expect(409);
+  await a.delete('/api/folders/' + y + '?merge=true').expect(200);
+  assert.equal((await a.get('/api/files?folder=' + x)).body.data.files.length, 2);
+});
+test('share passwords, counters, ownership, immediate revocation and expiry', async () => {
+  const f = await upload('handout.txt');
+  const make = async () =>
+    (await a.post('/api/shares').send({ fileId: f._id, hours: 1, password }).expect(201)).body.data
+      .token;
+  const open = (token, action = 'view', pass = password) =>
+    agent().post('/api/shares/open').send({ token, password: pass, action });
+  const token = await make();
+  await open(token, 'view', 'bad').expect(404);
+  await open(token).expect(200);
+  await open(token, 'download').expect(200);
+  const [link] = (await a.get('/api/shares?fileId=' + f._id)).body.data;
+  assert.equal(link.views, 1);
+  assert.equal(link.downloads, 1);
+  await b.delete('/api/shares/' + link._id).expect(404);
+  await a.delete('/api/shares/' + link._id).expect(200);
+  await open(token).expect(404);
+  const second = await make();
+  await require('../src/models/Share').updateMany({ fileId: f._id }, { expires: new Date(0) });
+  await open(second).expect(404);
+});
+test('trash preserves usage, revokes links, restores, then auto-purges after retention', async () => {
+  const before = await used();
+  const f = await upload('trash.txt');
+  const path = '/api/files/' + f._id;
+  const link = await a.post('/api/shares').send({ fileId: f._id, hours: 24 }).expect(201);
+  await a.delete(path).expect(200);
+  assert.equal(await used(), before + 3);
+  await a.get(path + '/download').expect(404);
+  await agent()
+    .post('/api/shares/open')
+    .send({ token: link.body.data.token, action: 'view' })
+    .expect(404);
+  await b.post(path + '/restore').expect(404);
+  await a.post(path + '/restore').expect(200);
+  await a
+    .post('/api/files/batch-delete')
+    .send({ fileIds: [f._id] })
+    .expect(200);
+  await File.updateOne({ _id: f._id }, { deletedAt: new Date(0) });
+  await require('../src/services/trash').maintain();
+  assert.equal(await used(), before);
+});
+test('batch deletion never releases failed objects, including false return values', async () => {
+  const f = await upload('batch1.txt'),
+    g = await upload('batch2.txt');
+  const before = await used();
+  const remove = storage.delete;
+  storage.delete = async (key) => (key === g.storageKey ? false : remove.call(storage, key));
+  try {
+    await a
+      .post('/api/files/batch-delete?permanent=true')
+      .send({ fileIds: [f._id, g._id] })
+      .expect(502);
+  } finally {
+    storage.delete = remove;
+  }
+  assert.equal(await used(), before - 3);
+  assert.ok(await File.exists({ _id: g._id }));
+});
+test('active sessions can revoke other devices, logout invalidates current cookie', async () => {
+  const other = agent();
+  await other.post('/api/auth/login').send({ username: 'admin', password }).expect(200);
+  const list = await a.get('/api/account/sessions').expect(200);
+  assert.equal(list.body.data.length, 2);
+  await a.delete('/api/account/sessions').expect(200);
+  await other.get('/api/auth/me').expect(401);
+  await a.get('/api/auth/me').expect(200);
+  await other.post('/api/auth/logout').expect(200);
+});
+test('admin pagination, status, quota bounds, temporary password and forced change', async () => {
+  await User.updateOne({ _id: userId }, { role: 'admin' });
+  const list = (await a.get('/api/admin/users?limit=1&search=student').expect(200)).body.data;
+  const base = '/api/admin/users/' + list.users[0]._id;
+  assert.equal(list.total, 1);
+  await a
+    .patch(base + '/quota')
+    .send({ storageLimitBytes: 2097152 })
+    .expect(200);
+  await a
+    .patch(base + '/status')
+    .send({ status: 'disabled' })
+    .expect(200);
+  await b.post('/api/auth/login').send({ username: 'student', password }).expect(403);
+  await a
+    .patch(base + '/status')
+    .send({ status: 'active' })
+    .expect(200);
+  const temp = (await a.post(base + '/recovery').expect(200)).body.data.temporaryPassword;
+  await b.post('/api/auth/login').send({ username: 'student', password: temp }).expect(200);
+  await b.get('/api/files').expect(403);
+  await b
+    .post('/api/auth/change-password')
+    .send({ newPassword: password, confirmPassword: password })
+    .expect(200);
+  await b.get('/api/files').expect(200);
+  await a.get('/api/admin/events').expect(200);
+});
+test('quota reconciliation includes outstanding reservations, account export and erasure', async () => {
+  const r = await init('pending.txt').expect(201);
+  const expected = await used();
+  await User.updateOne({ _id: userId }, { $inc: { storageUsed: 5 } });
+  storage.list = async () => ({ Contents: [] });
+  await a.post('/api/admin/reconcile').send({ repair: true }).expect(200);
+  assert.equal(await used(), expected);
+  await a.delete('/api/files/uploads/' + r.body.data.uploadId).expect(200);
+  await a.get('/api/account/export').expect(200);
+  await a.delete('/api/account').send({ password: 'wrong' }).expect(403);
+  await a.delete('/api/account').send({ password }).expect(200);
+  assert.equal(await File.countDocuments({ userId }), 0);
+  assert.equal(await User.countDocuments({ _id: userId }), 0);
+  await a.get('/api/auth/me').expect(401);
+});
+test('unavailable database and storage report non-200 readiness', async () => {
+  storage.ready = async () => false;
+  await request(app).get('/api/health').expect(503);
+  storage.ready = async () => true;
+  await mongoose.disconnect();
+  await request(app).get('/api/health').expect(503);
 });

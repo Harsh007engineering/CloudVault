@@ -65,7 +65,7 @@ export function getFileTypeMeta(filename = '', mimeType = '') {
     };
   }
 
-  if (['.xls', '.xlsx'].includes(ext) || mimeType.includes('sheet') || mimeType.includes('excel')) {
+  if (['.xls', '.xlsx','.csv'].includes(ext) || mimeType.includes('sheet') || mimeType.includes('excel')) {
     return {
       type: 'SHEET',
       category: 'spreadsheet',

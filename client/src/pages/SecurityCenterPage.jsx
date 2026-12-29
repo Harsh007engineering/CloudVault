@@ -24,6 +24,7 @@ import api from '../services/api';
 import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
 import AmbientBackground from '../components/common/AmbientBackground';
+import AccountControls from '../components/layout/AccountControls'
 import RecoveryCodesModal from '../components/modals/RecoveryCodesModal';
 import { formatBytes,  } from '../utils/formatters';
 import XPTitleBar from '../components/xp/XPTitleBar';
@@ -202,7 +203,7 @@ export default function SecurityCenterPage() {
                 </form>
               )}
 
-              {/* 4 Classic XP Security Center Panels */}
+              <AccountControls/>
               <div className="space-y-3">
                 {/* 1. Lab PC Safe Mode */}
                 <div className="bg-white border border-[#7f9db9] rounded p-3">
@@ -358,7 +359,7 @@ export default function SecurityCenterPage() {
             </div>
           </div>
 
-          {/* Real Security Status Grid */}
+          <AccountControls/>
           <div className="mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 
             {/* 1. Lab PC Safe Mode Status Card */}

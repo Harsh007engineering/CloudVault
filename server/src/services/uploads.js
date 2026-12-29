@@ -64,6 +64,7 @@ async function begin(userId, body) {
     );
     if (!user)
       throw problem(409, 'Insufficient available storage. Empty Trash or choose a smaller file.');
+    await require('./folders').parent(userId, folderId);
     const choice = await available(userId, folderId, originalName, mode);
     return Upload.create({
       userId,
@@ -118,10 +119,12 @@ async function complete(userId, uploadId) {
       );
       if (!user || user.storageUsed > user.storageLimit)
         throw problem(409, 'Account unavailable or quota exceeded.');
+      await require('./folders').parent(userId, folderId);
       const old = await File.findOne({ userId, folderId, originalName, ...active });
       if (String(old?._id || '') !== String(replaceId || ''))
         throw problem(409, 'Destination changed. Retry with a new name.');
       if (old) {
+        await require('../models/Share').deleteMany({ fileId: old._id });
         await old.deleteOne();
         await defer(old.storageKey);
         user.storageUsed -= old.size;

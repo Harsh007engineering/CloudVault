@@ -68,7 +68,7 @@ export default function XPMenuBar({
               className="xp-dropdown-item"
               onClick={() => executeAction(onDownloadSelected)}
             >
-              <span>Download Selected</span>
+              <span>Download ZIP</span>
             </div>
             <div
               className="xp-dropdown-item text-red-700"

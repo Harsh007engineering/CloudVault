@@ -74,6 +74,7 @@ const signup = async (req, res, next) => {
       req.session.regenerate((err) => (err ? reject(err) : resolve()))
     );
     req.session.userId = String(newUser._id);
+    req.session.device = req.get('user-agent')?.match(/Firefox|Edg|Chrome|Safari/)?.[0] || 'Browser';
     req.session.version = 0;
 
     // 8. Return response with plaintext recovery codes displayed ONLY ONCE
@@ -130,6 +131,7 @@ const login = async (req, res, next) => {
       }
 
       req.session.userId = String(user._id);
+      req.session.device = req.get('user-agent')?.match(/Firefox|Edg|Chrome|Safari/)?.[0] || 'Browser';
       req.session.version = user.sessionVersion;
 
       return sendSuccess(
@@ -206,6 +208,7 @@ const changePassword = async (req, res, next) => {
     user.forcePasswordChange = false;
     user.$inc('sessionVersion', 1);
     await user.save();
+    req.session.device = req.get('user-agent')?.match(/Firefox|Edg|Chrome|Safari/)?.[0] || 'Browser';
     req.session.version = user.sessionVersion;
 
     return sendSuccess(res, null, 'Password updated successfully');

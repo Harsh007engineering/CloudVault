@@ -16,7 +16,7 @@ export default function Navbar({ onToggleMobileSidebar }) {
 
   const handleConfirmedLogout = async () => {
     setShowHygieneModal(false);
-    await logout();
+    try{await logout()}catch{window.alert('Sign-out failed. Retry before leaving this computer.');return}
     navigate('/login');
   };
 

@@ -10,7 +10,7 @@ export default function GlobalDropzone({ onFilesDropped }) {
       e.preventDefault();
       e.stopPropagation();
       setDragCounter((prev) => prev + 1);
-      if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      if (e.dataTransfer.types.includes('Files')) {
         setIsDragging(true);
       }
     };

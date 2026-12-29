@@ -45,7 +45,6 @@ export default function XPToolbar({
         onClick={onForward}
         className="xp-toolbar-btn opacity-60"
         title="Forward"
-        disabled
       >
         <div className="w-5 h-5 rounded-full bg-slate-400 flex items-center justify-center text-white">
           <ArrowRight className="w-3.5 h-3.5" />

@@ -11,7 +11,7 @@ export default function XPContextMenu({
   onRename,
   onToggleStar,
   onDelete,
-  onProperties
+  onManage,onProperties
 }) {
   const menuRef = useRef(null);
 
@@ -37,7 +37,7 @@ export default function XPContextMenu({
 
   // Prevent overflowing viewport
   const style = {
-    top: Math.min(y, window.innerHeight - 220),
+    top: Math.max(0,Math.min(y, window.innerHeight - 320)),
     left: Math.min(x, window.innerWidth - 180),
     position: 'fixed'
   };
@@ -91,8 +91,7 @@ export default function XPContextMenu({
         <span><u>D</u>elete</span>
       </div>
 
-      <div className="xp-dropdown-separator" />
-
+      <button className="xp-context-menu-item" onClick={()=>onManage(file)}>Move or share…</button>
       <div
         className="xp-context-menu-item"
         onClick={() => { onClose(); onProperties && onProperties(file); }}

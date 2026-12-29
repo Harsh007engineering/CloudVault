@@ -56,10 +56,9 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout');
     } catch (err) {
-      console.error('Logout error:', err);
-    } finally {
-      setUser(null);
+      throw err;
     }
+    setUser(null);
   }, []);
 
   const updateStorage = useCallback((used, limit) => {

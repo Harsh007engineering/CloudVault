@@ -41,6 +41,7 @@ async function purge(userId, filter) {
   }
   await transaction(async () => {
     const deleted = await File.findOneAndDelete({ _id: file._id, userId, storageKey: file.storageKey });
+    if (deleted) await require('../models/Share').deleteMany({ fileId: file._id });
     if (deleted) await User.updateOne({ _id: userId }, { $inc: { storageUsed: -file.size } });
   });
   return file._id;

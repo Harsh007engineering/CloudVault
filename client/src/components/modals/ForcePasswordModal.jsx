@@ -84,7 +84,7 @@ export default function ForcePasswordModal({ isOpen }) {
     );
   }
 
-  const handleSubmit = async (e) => {
+  async function handleSubmit(e) {
     e.preventDefault();
     if (newPassword.length < 8) {
       toastError('Password must be at least 8 characters long');

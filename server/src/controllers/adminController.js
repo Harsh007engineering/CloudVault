@@ -41,7 +41,9 @@ const getMetrics = async (req, res, next) => {
  */
 const getUsers = async (req, res, next) => {
   try {
-    const { search, page = 1, limit = 50 } = req.query;
+    const { search } = req.query;
+    const page = Math.max(1, Math.min(100000, Number.parseInt(req.query.page) || 1));
+    const limit = Math.max(1, Math.min(50, Number.parseInt(req.query.limit) || 20));
     const filter = {};
 
     if (typeof search === 'string' && search.trim()) {

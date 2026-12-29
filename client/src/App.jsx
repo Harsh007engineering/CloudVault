@@ -4,6 +4,8 @@ import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 
 // Pages
+import SessionGuard from './components/layout/SessionGuard'
+import SharedPage from './pages/SharedPage'
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
@@ -84,8 +86,8 @@ export default function App() {
     <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
-          <ToastProvider>
-          <Routes>
+          <ToastProvider><SessionGuard/>
+          <Routes><Route path="/shared" element={<SharedPage/>}/>
             {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />
             <Route

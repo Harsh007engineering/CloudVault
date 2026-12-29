@@ -13,6 +13,8 @@ const getFiles = async (req, res, next) => {
     // Strict ownership filter: strictly authenticated user's ID
     const filter = { userId: req.user._id, deletedAt: null, deleting: null };
 
+    if (req.query.trash === 'true') filter.deletedAt = { $ne: null };
+    if (req.query.folder !== undefined) filter.folderId = req.query.folder ? id(req.query.folder) : null;
     if (starred === 'true') {
       filter.isStarred = true;
     }
@@ -32,7 +34,7 @@ const getFiles = async (req, res, next) => {
       type_asc: { mimeType: 1 },
     };
 
-    const sortOption = sortMap[sort] || { createdAt: -1 };
+    const sortOption = Object.hasOwn(sortMap, sort) ? sortMap[sort] : { createdAt: -1 };
 
     const files = await File.find(filter).sort(sortOption);
     const totalFiles = await File.countDocuments({ userId: req.user._id });
@@ -81,7 +83,7 @@ const downloadFile = async (req, res, next) => {
   try {
     const file = await File.findOne({
       _id: id(req.params.id),
-      deletedAt: null,
+      ...(req.query.export === 'true' ? {} : { deletedAt: null }),
       deleting: null,
       userId: req.user._id,
     });
@@ -101,37 +103,37 @@ const downloadFile = async (req, res, next) => {
  */
 const renameFile = async (req, res, next) => {
   try {
-    const { newName } = req.body;
-
-    if (!newName || !newName.trim()) {
-      return sendError(res, 'New filename is required.', 400);
-    }
-
-    const file = await File.findOne({
-      _id: id(req.params.id),
-      deletedAt: null,
-      deleting: null,
-      userId: req.user._id,
+    const userId = req.user._id;
+    const { parent, locked } = require('../services/folders');
+    const { problem } = require('../middleware/errorHandler');
+    const file = await locked(userId, async () => {
+      const row = await File.findOne({
+        _id: id(req.params.id),
+        userId,
+        deleting: null,
+        deletedAt: null,
+      });
+      if (!row) throw problem(404, 'File unavailable.');
+      if (req.body.folderId !== undefined) row.folderId = await parent(userId, req.body.folderId);
+      if (req.body.newName !== undefined) {
+        const next = name(req.body.newName);
+        const ext = path.extname(row.originalName);
+        if (path.extname(next) && path.extname(next).toLowerCase() !== ext.toLowerCase())
+          throw problem(400, 'Keep the original extension.');
+        row.originalName = name(path.extname(next) ? next : next + ext);
+      }
+      if (
+        await File.exists({
+          userId,
+          folderId: row.folderId || null,
+          originalName: row.originalName,
+          deletedAt: null,
+          _id: { $ne: row._id },
+        })
+      )
+        throw problem(409, 'A file with this name already exists.');
+      return row.save();
     });
-
-    if (!file) {
-      return sendError(res, 'File not found.', 404);
-    }
-
-    let sanitized = name(newName);
-
-    // Preserve original extension if user didn't specify one
-    const originalExt = path.extname(file.originalName).toLowerCase();
-    const newExt = path.extname(sanitized).toLowerCase();
-
-    if (!newExt && originalExt) {
-      sanitized += originalExt;
-    }
-
-    if (newExt && newExt !== originalExt) return sendError(res, 'Keep the original extension.', 400);
-    file.originalName = sanitized;
-    await file.save();
-
     return sendSuccess(res, { file }, 'File renamed successfully.');
   } catch (error) {
     next(error);
@@ -146,8 +148,10 @@ const batchDelete = async (req, res) => {
   const ids = req.params.id ? [req.params.id] : req.body.fileIds;
   if (!Array.isArray(ids) || !ids.length || ids.length > 500)
     return sendError(res, 'Select 1 to 500 files.', 400);
-  const deletedIds = [];
-  for (const fileId of new Set(ids.map(id))) deletedIds.push(await purge(userId, { _id: fileId }));
+  const deletedIds = [...new Set(ids.map(id))];
+  if (req.query.permanent === 'true') {
+    for (const fileId of deletedIds) await purge(userId, { _id: fileId });
+  } else await require('../services/trash').trash(userId, deletedIds);
   const { storageUsed, storageLimit } = await User.findById(userId);
   return sendSuccess(res, { deletedIds, deletedCount: deletedIds.length, storageUsed, storageLimit });
 };
@@ -196,7 +200,7 @@ const getStorageStats = async (req, res, next) => {
       } else if (['.jpg', '.jpeg', '.png'].includes(ext)) {
         breakdown.images.count += 1;
         breakdown.images.bytes += file.size;
-      } else if (['.xls', '.xlsx'].includes(ext)) {
+      } else if (['.xls', '.xlsx', '.csv'].includes(ext)) {
         breakdown.spreadsheets.count += 1;
         breakdown.spreadsheets.bytes += file.size;
       } else if (['.ppt', '.pptx'].includes(ext)) {

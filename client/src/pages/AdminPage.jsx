@@ -17,6 +17,7 @@ import {
 
 } from 'lucide-react';
 import api from '../services/api';
+import AdminTools from '../components/layout/AdminTools'
 import Navbar from '../components/layout/Navbar';
 import LabReminderBanner from '../components/layout/LabReminderBanner';
 import AmbientBackground from '../components/common/AmbientBackground';
@@ -30,6 +31,8 @@ export default function AdminPage() {
   const { isDark, isXP } = useTheme();
   const navigate = useNavigate();
 
+  const [page,setPage]=useState(1)
+  const [pages,setPages]=useState(1)
   const [metrics, setMetrics] = useState(null);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,7 +43,7 @@ export default function AdminPage() {
   // Debounce search query
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
+      setDebouncedSearch(searchQuery);setPage(1)
     }, 250);
     return () => clearTimeout(timer);
   }, [searchQuery]);
@@ -61,18 +64,18 @@ export default function AdminPage() {
     try {
       const [metricsRes, usersRes] = await Promise.all([
         api.get('/admin/metrics'),
-        api.get('/admin/users', { params: { search: debouncedSearch || undefined } })
+        api.get('/admin/users', { params: { page,limit:15,search: debouncedSearch || undefined } })
       ]);
 
       if (metricsRes.success) setMetrics(metricsRes.data);
-      if (usersRes.success) setUsers(usersRes.data.users);
+      if(usersRes.success){setUsers(usersRes.data.users);setPages(usersRes.data.pages)}
     } catch (err) {
       toastErrorRef.current?.(err.message || 'Failed to fetch admin statistics');
     } finally {
       setLoading(false);
       setIsRefreshing(false);
     }
-  }, [debouncedSearch]);
+  }, [debouncedSearch,page]);
 
   useEffect(() => {
     fetchAdminData();
@@ -454,7 +457,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Filter Strip */}
+              <AdminTools page={page} pages={pages} setPage={setPage} metrics={metrics} reload={fetchAdminData}/>
               <div className="flex items-center justify-between gap-2 mb-2 p-1.5 bg-[#ece9d8] border border-[#7f9db9] text-xs">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-slate-800">Filter Users:</span>
@@ -843,7 +846,7 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* User Management Section */}
+        <AdminTools page={page} pages={pages} setPage={setPage} metrics={metrics} reload={fetchAdminData}/>
         <div className={`mt-8 rounded-3xl overflow-hidden backdrop-blur-xl border transition-all ${
           isDark
             ? 'bg-slate-900/70 border-slate-800/80 shadow-2xl shadow-black/40 ring-1 ring-white/5'

@@ -31,7 +31,7 @@ export default function RecoveryCodesModal({ codes = [], onClose, isRegeneration
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+    <div role="dialog" aria-modal="true" aria-label="Recovery codes" className="recovery-sheet fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
       <div className={`rounded-2xl sm:rounded-3xl shadow-2xl max-w-md w-full p-4 sm:p-7 border transition-all backdrop-blur-2xl max-h-[92dvh] overflow-y-auto ${
         isDark ? 'bg-slate-900/95 border-slate-800' : 'bg-white/95 border-slate-200 shadow-slate-300/50'
       }`}>
@@ -117,7 +117,7 @@ export default function RecoveryCodesModal({ codes = [], onClose, isRegeneration
           </button>
         </div>
 
-        {/* Checkbox Acknowledgment */}
+        <button className="cv-btn mt-3" onClick={()=>window.print()}>Print sheet</button><p className="text-xs mt-2">Only print or download on a trusted device. Clear any clipboard copies before leaving.</p>
         <div className={`mt-5 pt-4 border-t ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
           <label className={`flex items-start gap-2.5 cursor-pointer text-xs select-none ${
             isDark ? 'text-slate-400' : 'text-slate-600'
