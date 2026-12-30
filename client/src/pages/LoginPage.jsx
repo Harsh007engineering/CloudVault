@@ -1,15 +1,7 @@
+import Brand, { BrandMark } from '../components/common/Brand';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Cloud,
-  Lock,
-  User,
-  ArrowRight,
-  ShieldCheck,
-  AlertCircle,
-  KeyRound,
-  HardDrive,
-} from 'lucide-react';
+import { Lock, User, ArrowRight, ShieldCheck, AlertCircle, KeyRound, HardDrive } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/useTheme';
@@ -45,7 +37,7 @@ export default function LoginPage() {
   // Windows XP Professional Logon Window
   if (isXP) {
     return (
-      <div className="min-h-screen bg-[#004e98] flex flex-col justify-center items-center p-4 relative font-sans select-none">
+      <div className="min-h-screen bg-[#004e98] flex flex-col justify-center items-center px-4 pb-4 pt-[4.5rem] relative font-sans select-none">
         {/* Top right theme toggle */}
         <div className="absolute top-4 right-4 z-20">
           <ThemeToggle />
@@ -78,7 +70,7 @@ export default function LoginPage() {
                 Academic Cloud Storage for Laboratory Computers
               </div>
             </div>
-            <div className="text-3xl">☁️</div>
+            <BrandMark className="w-10 h-10" />
           </div>
 
           {/* XP Dialog Form */}
@@ -168,7 +160,7 @@ export default function LoginPage() {
     <div
       className={`min-h-screen ${
         isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
-      } flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}
+      } flex flex-col justify-center pt-[4.5rem] pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}
     >
       <AmbientBackground isDark={isDark} />
 
@@ -212,15 +204,8 @@ export default function LoginPage() {
             }`}
           >
             <div>
-              <Link to="/" className="inline-flex items-center gap-2.5 group mb-4 sm:mb-8">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/25 text-white transition-transform group-hover:scale-105 shrink-0">
-                  <Cloud className="w-5 h-5" />
-                </div>
-                <span
-                  className={`text-xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
-                >
-                  Cloud<span className="text-brand-500">Vault</span>
-                </span>
+              <Link to="/" className="flex w-fit mb-4 sm:mb-8">
+                <Brand className="text-[22px]" />
               </Link>
 
               <div className="inline-block mb-2 sm:mb-3">

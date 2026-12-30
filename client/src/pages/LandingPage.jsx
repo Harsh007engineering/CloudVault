@@ -1,6 +1,7 @@
+import Brand from '../components/common/Brand';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Cloud, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import ThemeToggle from '../components/common/ThemeToggle';
 import { useTheme } from '../context/useTheme';
 import { useAuth } from '../context/AuthContext';
@@ -20,12 +21,9 @@ export default function LandingPage() {
   return (
     <div className="welcome min-h-dvh">
       <div className="max-w-7xl mx-auto px-3 sm:px-8">
-        <header className="flex items-center justify-between gap-2 flex-wrap py-5">
-          <Link to="/" className="flex items-center gap-2 font-bold text-lg tracking-tight">
-            <span className="bg-blue-700 text-white p-2 rounded-xl">
-              <Cloud size={22} />
-            </span>
-            CloudVault
+        <header className="flex items-center justify-between gap-1 flex-wrap py-5 max-[359px]:-mx-1">
+          <Link to="/" className="inline-flex">
+            <Brand className={`${isXP ? 'text-sm' : 'text-base'} min-[360px]:text-lg sm:text-[22px]`} />
           </Link>
           <nav className="cv-tools">
             <a href="#faq" className="text-sm hidden sm:block mr-3">
@@ -74,7 +72,7 @@ export default function LandingPage() {
           <LabGuide />
         </main>
         <footer className="cv-tools justify-between py-6 text-xs">
-          <strong>CloudVault</strong>
+          <Brand className="text-sm" />
           <span>{status}</span>
         </footer>
       </div>

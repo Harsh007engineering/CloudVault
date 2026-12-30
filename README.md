@@ -1,4 +1,4 @@
-# CloudVault
+# <img src="./client/public/cloudvault.svg" width="36" height="36" align="absmiddle" alt=""> CloudVault
 
 [![CloudVault CI](https://github.com/Harsh007engineering/CloudVault/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Harsh007engineering/CloudVault/actions/workflows/ci.yml)
 

@@ -15,7 +15,7 @@ export default function XPTitleBar({
       {/* Title & Icon */}
       <div className="xp-titlebar-text">
         {typeof Icon === 'function' ? <Icon className="w-4 h-4 shrink-0" /> : Icon}
-        <span>{title}</span>
+        <span className="truncate">{title}</span>
       </div>
 
       {/* Control Buttons */}

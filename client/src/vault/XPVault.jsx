@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/common/Brand';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import XPWindow from '../components/xp/XPWindow';
@@ -7,7 +8,6 @@ import XPAddressBar from '../components/xp/XPAddressBar';
 import XPExplorerSidebar from '../components/xp/XPExplorerSidebar';
 import XPStatusBar from '../components/xp/XPStatusBar';
 import XPContextMenu from '../components/xp/XPContextMenu';
-import { XPFolderIcon } from '../components/xp/XPIcons';
 import Explorer, { Tree } from './Explorer';
 export default function XPVault({ v }) {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ export default function XPVault({ v }) {
       <Navbar />
       <main className="px-1 sm:px-3">
         <XPWindow
-          icon={XPFolderIcon}
+          icon={BrandMark}
           title="CloudVault • Windows XP Professional"
           onClose={logout}
           menuBar={

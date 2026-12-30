@@ -1,6 +1,7 @@
+import Brand, { BrandMark } from '../components/common/Brand';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Cloud, Lock, User, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
+import { Lock, User, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/useTheme';
 import RecoveryCodesModal from '../components/modals/RecoveryCodesModal';
@@ -72,7 +73,7 @@ export default function SignupPage() {
   // Windows XP Professional Account Setup Wizard
   if (isXP) {
     return (
-      <div className="min-h-screen bg-[#004e98] flex flex-col justify-center items-center p-2 sm:p-4 relative font-sans select-none">
+      <div className="min-h-screen bg-[#004e98] flex flex-col justify-center items-center px-2 pb-2 sm:px-4 sm:pb-4 pt-[4.5rem] relative font-sans select-none">
         {/* Recovery Codes Presentation Modal */}
         {recoveryCodes && <RecoveryCodesModal codes={recoveryCodes} onClose={handleModalClose} />}
 
@@ -106,7 +107,7 @@ export default function SignupPage() {
               {/* Left Wizard Banner */}
               <div className="sm:w-44 bg-gradient-to-b from-[#003c74] via-[#165096] to-[#002850] p-3 sm:p-4 text-white flex flex-col justify-between border-b sm:border-b-0 sm:border-r border-[#0a2f85]">
                 <div>
-                  <div className="text-2xl sm:text-3xl mb-2 sm:mb-3">☁️</div>
+                  <BrandMark className="w-10 h-10 mb-3" />
                   <div className="text-xs sm:text-sm font-bold leading-tight">
                     Welcome to the CloudVault Setup Wizard
                   </div>
@@ -229,7 +230,7 @@ export default function SignupPage() {
     <div
       className={`min-h-screen ${
         isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
-      } flex flex-col justify-center py-6 sm:py-12 px-3 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}
+      } flex flex-col justify-center pt-[4.5rem] pb-6 sm:pb-12 px-3 sm:px-6 lg:px-8 relative transition-colors selection:bg-brand-500 selection:text-white`}
     >
       {/* Ambient Lighting & Mesh Canvas */}
       <AmbientBackground isDark={isDark} />
@@ -244,10 +245,8 @@ export default function SignupPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md px-2 sm:px-4 relative z-10">
         <div className="flex justify-center">
-          <Link aria-label="CloudVault home" to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/25 text-white transition-transform group-hover:scale-105">
-              <Cloud className="w-5 h-5 sm:w-7 sm:h-7" />
-            </div>
+          <Link aria-label="CloudVault home" to="/" className="inline-flex">
+            <Brand className="text-[22px] sm:text-2xl" />
           </Link>
         </div>
 

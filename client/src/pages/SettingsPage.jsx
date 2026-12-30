@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/common/Brand';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { KeyRound, Lock, HardDrive, User, AlertTriangle } from 'lucide-react';
@@ -157,7 +158,7 @@ export default function SettingsPage() {
             {xpTab === 'general' && (
               <div className="space-y-4">
                 <div className="flex items-center gap-3 pb-3 border-b border-slate-300">
-                  <XPComputerIcon className="w-10 h-10 shrink-0" />
+                  <BrandMark className="w-10 h-10" />
                   <div>
                     <div className="font-bold text-sm text-blue-950">CloudVault Professional</div>
                     <div className="text-[10px] text-slate-600">Academic University Edition</div>

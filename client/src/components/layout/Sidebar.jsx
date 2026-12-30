@@ -1,3 +1,4 @@
+import Brand from '../common/Brand';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Folder,
@@ -13,7 +14,6 @@ import {
   KeyRound,
   Settings,
   UploadCloud,
-  Cloud,
   HardDrive,
   X,
 } from 'lucide-react';
@@ -86,25 +86,16 @@ export default function Sidebar({
         {/* Brand / Logo (Header on Mobile Drawer only) */}
         <div className="flex lg:hidden items-center justify-between px-1 pb-1">
           <Link to="/dashboard" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center shadow-md shadow-brand-500/25 text-white transition-all group-hover:scale-105">
-              <Cloud className="w-4 h-4" />
-            </div>
-            <div>
-              <span
-                className={`text-base font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
-              >
-                Cloud<span className="text-brand-500">Vault</span>
-              </span>
-              <span
-                className={`ml-2 text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
-                  isDark
-                    ? 'bg-slate-800 text-slate-400 border-slate-700/60'
-                    : 'bg-slate-100 text-slate-600 border-slate-200'
-                }`}
-              >
-                Lab
-              </span>
-            </div>
+            <Brand className="text-lg" />
+            <span
+              className={`text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
+                isDark
+                  ? 'bg-slate-800 text-slate-400 border-slate-700/60'
+                  : 'bg-slate-100 text-slate-600 border-slate-200'
+              }`}
+            >
+              Lab
+            </span>
           </Link>
 
           {/* Close button for mobile drawer */}

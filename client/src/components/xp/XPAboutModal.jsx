@@ -1,5 +1,5 @@
+import { BrandMark } from '../common/Brand';
 import XPTitleBar from './XPTitleBar';
-import { XPComputerIcon } from './XPIcons';
 import { formatBytes } from '../../utils/formatters';
 
 export default function XPAboutModal({ isOpen = false, onClose, user }) {
@@ -14,13 +14,11 @@ export default function XPAboutModal({ isOpen = false, onClose, user }) {
         aria-labelledby="xp-about-title"
         className="xp-window-dialog w-full max-w-sm select-none animate-scale-in"
       >
-        <XPTitleBar title="About CloudVault Professional" icon={XPComputerIcon} onClose={onClose} />
+        <XPTitleBar title="About CloudVault Professional" icon={BrandMark} onClose={onClose} />
 
         <div className="p-4 bg-[#ece9d8] text-[11px] text-slate-900 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded bg-gradient-to-tr from-blue-700 to-indigo-600 flex items-center justify-center text-white text-xl shadow">
-              ☁
-            </div>
+            <BrandMark className="w-10 h-10" />
             <div>
               <div className="text-base font-bold text-blue-950">CloudVault Professional</div>
               <div className="text-[10px] text-slate-600">Version 1.0 (Service Pack 2, Build 2600)</div>

@@ -73,6 +73,28 @@ async function run() {
             const dlg = document.querySelector('[role=dialog]');
             return [diff, dlg ? dlg.scrollWidth - dlg.clientWidth : 0];
           });
+          if (
+            ['home', '/shared', '/login', '/forgot-password', '/signup', '/dashboard'].includes(name)
+          ) {
+            const validBrand = await page.evaluate(async () => {
+              const icon = document.querySelector('link[rel="icon"]');
+              const mark = document.querySelector('img[src="/cloudvault.svg"]');
+              if (!mark || icon?.href !== mark.src) return false;
+              await mark.decode();
+              const logo = (mark.closest('.cv-brand') || mark).getBoundingClientRect();
+              const themes = document
+                .querySelector('[aria-label="Theme switcher"]')
+                .getBoundingClientRect();
+              return (
+                logo.width > 0 &&
+                (logo.right <= themes.left ||
+                  logo.left >= themes.right ||
+                  logo.bottom <= themes.top ||
+                  logo.top >= themes.bottom)
+              );
+            });
+            if (!validBrand) errors.push([theme, name, width, 'missing or obscured logo'].join(' '));
+          }
           checks++;
           if (overflow.some((n) => n > 1)) {
             const info = await page.evaluate(

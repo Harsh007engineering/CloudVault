@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/common/Brand';
 import { useState } from 'react';
 import { formatBytes } from '../utils/formatters';
 import api from '../services/api';
@@ -35,7 +36,9 @@ export default function SharedPage() {
     <main className="min-h-dvh grid place-items-center p-3">
       <form className="cv-panel w-full max-w-md space-y-4" onSubmit={submit}>
         <ThemeToggle />
-        <h1 className="text-xl font-bold">Shared via CloudVault</h1>
+        <h1 className="flex items-center gap-2 text-lg sm:text-xl font-bold">
+          <BrandMark className="w-8 h-8" /> Shared via CloudVault
+        </h1>
         {file && (
           <p className="break-all">
             {file.name} · {formatBytes(file.size)}

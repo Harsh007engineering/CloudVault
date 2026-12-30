@@ -1,6 +1,7 @@
+import Brand, { BrandMark } from '../common/Brand';
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Cloud, LogOut, Settings, ShieldCheck, HardDrive, Menu } from 'lucide-react';
+import { LogOut, Settings, ShieldCheck, HardDrive, Menu } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/useTheme';
 import { formatBytes } from '../../utils/formatters';
@@ -45,7 +46,7 @@ export default function Navbar({ onToggleMobileSidebar }) {
               to="/dashboard"
               className="flex items-center gap-1 px-2 sm:px-3 py-1 bg-gradient-to-r from-[#388e3c] to-[#4caf50] hover:from-[#2e7d32] hover:to-[#388e3c] text-white font-bold rounded-r-xl shadow-inner border border-[#1b5e20] active:scale-95 transition-transform shrink-0"
             >
-              <span className="text-sm">☁️</span>
+              <BrandMark className="w-4 h-4" />
               <span className="tracking-wide text-xs">start</span>
             </Link>
 
@@ -175,27 +176,16 @@ export default function Navbar({ onToggleMobileSidebar }) {
 
               {/* Logo */}
               <Link to="/dashboard" className="flex items-center gap-2.5 group">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center shadow-md shadow-brand-500/20 text-white transition-all duration-300 group-hover:scale-105 group-hover:shadow-brand-500/30">
-                  <Cloud className="w-5 h-5" />
-                </div>
-                <div>
-                  <span
-                    className={`text-lg font-bold tracking-tight transition-colors ${
-                      isDark ? 'text-white' : 'text-slate-900'
-                    }`}
-                  >
-                    Cloud<span className="text-brand-500">Vault</span>
-                  </span>
-                  <span
-                    className={`hidden sm:inline-block ml-2 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
-                      isDark
-                        ? 'bg-slate-800/90 text-slate-400 border-slate-700/60'
-                        : 'bg-slate-100 text-slate-600 border-slate-200 shadow-sm'
-                    }`}
-                  >
-                    Student Cloud
-                  </span>
-                </div>
+                <Brand className="text-[17px] sm:text-xl" />
+                <span
+                  className={`hidden sm:inline-block text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border ${
+                    isDark
+                      ? 'bg-slate-800/90 text-slate-400 border-slate-700/60'
+                      : 'bg-slate-100 text-slate-600 border-slate-200 shadow-sm'
+                  }`}
+                >
+                  Student Cloud
+                </span>
               </Link>
             </div>
 
