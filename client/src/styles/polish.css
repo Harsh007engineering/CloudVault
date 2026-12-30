@@ -28,6 +28,10 @@
   font-weight: 700;
   margin-bottom: 24px;
 }
+/* Keep the icon distinct against XP's saturated blue window chrome. */
+.xp .cv-mark {
+  filter: drop-shadow(0 0 1px white) drop-shadow(0 1px 1px #00255a80);
+}
 .xp .welcome {
   background: transparent;
 }

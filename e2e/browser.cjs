@@ -78,7 +78,7 @@ async function run() {
           ) {
             const validBrand = await page.evaluate(async () => {
               const icon = document.querySelector('link[rel="icon"]');
-              const mark = document.querySelector('img[src="/cloudvault.svg"]');
+              const mark = document.querySelector('img.cv-mark');
               if (!mark || icon?.href !== mark.src) return false;
               await mark.decode();
               const logo = (mark.closest('.cv-brand') || mark).getBoundingClientRect();
